@@ -121,6 +121,10 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 }
 .nav__links a:hover{border-bottom-color:var(--red);color:#fff}
 
+/* Only one of the two CTAs is ever rendered — the drop-down copy
+   appears at the phone breakpoint, the inline one above it. */
+.nav__cta{display:none}
+
 .nav__toggle{
   display:none;
   width:44px;height:44px;
@@ -311,7 +315,8 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   box-shadow:0 2px 10px rgba(0,0,0,.5);
 }
 
-.deck__caption,.deck__hint{display:none}
+.deck__caption,.deck__hint,.deck__zoom{display:none}
+.deck__hint--touch{display:none}
 
 .deck__ruler{
   position:absolute;
@@ -324,13 +329,22 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 .deck.is-live{
   --run:420vh;
   height:calc(100vh + var(--run));
+  /* svh is the viewport with the mobile browser chrome showing — the
+     worst case. Pinning to lvh (what a bare `vh` means on iOS) makes
+     the stage taller than what's actually on screen, so the caption
+     and hint end up under the toolbar. */
+  height:calc(100svh + var(--run));
 }
 .deck.is-live .deck__sticky{
   position:sticky;top:0;
   height:100vh;
+  height:100svh;
+  /* The nav is sticky and translucent on top of this — reserve its
+     height so cards never slide under it. */
+  padding:76px 0 1rem;
   display:flex;flex-direction:column;
   align-items:center;justify-content:center;
-  gap:clamp(1rem,3vh,2.25rem);
+  gap:clamp(.75rem,2.4vh,2.25rem);
   /* Clips cards while they fly in. Safe here: the overflow sits
      on the sticky element itself, not on an ancestor. */
   overflow:hidden;
@@ -340,6 +354,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   width:100%;
   height:calc(var(--card-w) * 4 / 3);
   margin:0;
+  /* Without this the stage is shrunk as a flex item on short
+     viewports and the fan spills out of its own box. */
+  flex:none;
 }
 .deck.is-live .fcard{
   position:absolute;left:50%;top:50%;
@@ -372,11 +389,27 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 .deck__hint{
   margin:0;
+  /* The wide letter-spacing pushes this past 375px, so it needs the
+     same gutter as the rest of the page or it hits both edges. */
+  padding-inline:1.25rem;
+  text-align:center;
   font-size:.68rem;font-weight:700;
   letter-spacing:.2em;text-transform:uppercase;
   color:var(--muted-light);
   opacity:.75;
 }
+
+.deck__zoom{
+  align-items:center;justify-content:center;gap:.5rem;
+  min-height:48px;padding:.7rem 1.5rem;
+  background:transparent;color:var(--cream);
+  border:2px solid var(--line-light);border-radius:999px;
+  font-family:var(--body);font-size:.85rem;font-weight:700;
+  letter-spacing:.02em;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+.deck__zoom span{font-size:1.05rem;line-height:0;color:var(--amber)}
+.deck__zoom:active{background:rgba(246,239,226,.12);border-color:var(--cream)}
 
 /* ─────────────── Lightbox ─────────────── */
 
@@ -385,6 +418,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   position:fixed;inset:0;z-index:200;
   display:grid;place-items:center;
   padding:clamp(1rem,4vw,2.5rem);
+  overscroll-behavior:contain;
 }
 .lightbox__backdrop{
   position:absolute;inset:0;
@@ -545,19 +579,26 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
     grid-template-columns:1fr;
     justify-items:center;
     text-align:center;
-    max-height:88vh;
+    /* 88vh is measured against the *large* viewport on mobile, so it
+       can overflow the fixed backdrop once the URL bar is showing.
+       The grid area is already inset by the backdrop's padding. */
+    max-height:100%;
     overflow-y:auto;
+    overscroll-behavior:contain;
+    /* Clears a band for the close button so it stops sitting on top
+       of the poster artwork. */
+    padding-top:3.5rem;
   }
-  .lightbox__img{max-height:min(58vh,520px)}
+  .lightbox__img{max-height:min(54vh,520px)}
   .lightbox__close{top:0;right:0}
 }
 
 @media (max-width:780px){
   html{scroll-padding-top:76px}
 
-  .nav__toggle{display:flex}
+  .nav__toggle{display:flex;flex:none}
   .nav__inner{gap:.75rem}
-  .nav .btn--sm{display:none}
+  .nav__btn{display:none}
 
   .nav__links{
     position:absolute;top:100%;left:0;right:0;
@@ -571,6 +612,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .nav__links a{padding:.85rem 0;border-bottom:1px solid var(--line-light)}
   .nav__links a:last-child{border-bottom:0}
 
+  .nav__cta{display:inline-flex;align-self:flex-start;margin-top:1.1rem;padding:.7rem 1.4rem}
+  .nav__links .nav__cta{border-bottom:2px solid var(--btn-bg)}
+
   .hero{min-height:auto;padding-bottom:4rem}
   .hero__facts{flex-direction:column;gap:1rem}
 
@@ -580,8 +624,42 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .deck{--spread:clamp(26px,7vw,108px)}
   .deck.is-live{--run:300vh}
 
-  .gallery{grid-auto-rows:200px}
+  /* Touch can't aim at a 26px sliver, so the fan stops advertising
+     per-card taps and offers the active step as a real button. */
+  .deck__hint--pointer{display:none}
+  .deck__hint--touch{display:inline}
+  .deck.is-live .deck__zoom{display:inline-flex}
+
+  /* Every gallery photo is portrait. A 200px-tall full-width row
+     crops away most of each one — two narrower 3:4 tiles show them
+     closer to how they were shot. */
+  .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:auto;gap:.75rem}
+  .g{aspect-ratio:3/4}
   .g--tall{grid-row:span 1}
+  .g figcaption{padding:2rem .85rem .8rem;font-size:.75rem}
+
+  /* tel:/mailto: links are the whole point of this section on a
+     phone — give them a thumb-sized hit area. */
+  .hero__facts a,
+  .visit__info dd a,
+  .footer__meta a{display:inline-block;padding-block:.6rem}
+}
+
+/* Cards fan out from the centre, so a 180px card plus the spread
+   runs off a 320px screen. */
+@media (max-width:360px){
+  .deck{--card-w:150px;--spread:24px}
+}
+
+/* Touch devices keep :hover applied after a tap, which leaves cards
+   stuck in their lifted state until you tap somewhere else. */
+@media (hover:none){
+  .btn:hover{transform:none}
+  .card:hover{transform:none;box-shadow:none;border-color:var(--line)}
+  .fcard:hover .fcard__inner{transform:none}
+  .bento__item:hover{transform:none;box-shadow:none}
+  .bento__item:hover .bento__img img{transform:none}
+  .g:hover img{transform:none}
 }
 
 @media (prefers-reduced-motion:reduce){

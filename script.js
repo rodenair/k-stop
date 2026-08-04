@@ -14,16 +14,31 @@
   var links = document.getElementById('navLinks');
 
   if (toggle && links) {
-    toggle.addEventListener('click', function () {
-      var open = links.classList.toggle('is-open');
+    var setMenu = function (open) {
+      links.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', function () {
+      setMenu(!links.classList.contains('is-open'));
     });
 
     links.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        links.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
+      if (e.target.closest('a')) setMenu(false);
+    });
+
+    // A drop-down with no way out but the burger is a trap on a
+    // phone — tapping the page or pressing Escape closes it too.
+    document.addEventListener('pointerdown', function (e) {
+      if (!links.classList.contains('is-open')) return;
+      if (links.contains(e.target) || toggle.contains(e.target)) return;
+      setMenu(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !links.classList.contains('is-open')) return;
+      setMenu(false);
+      toggle.focus();
     });
   }
 
@@ -47,15 +62,17 @@
   var cards = deck ? Array.prototype.slice.call(deck.querySelectorAll('.fcard')) : [];
   var caption = document.getElementById('deckCaption');
   var ruler = document.getElementById('deckRuler');
+  var zoomBtn = document.getElementById('deckZoom');
 
   var GAP = 0.18;   // progress between one card landing and the next starting
   var DUR = 0.28;   // progress a single card takes to land
   var live = false;
 
-  if (deck && cards.length && !reduced) {
-    live = true;
-    deck.classList.add('is-live');
-  }
+  // A pinned stage needs room for the fan, a caption and a control.
+  // Below this — landscape phones, mostly — it can't fit, so the deck
+  // stays the plain grid where all six steps are readable at once.
+  var tallEnough = window.matchMedia('(min-height: 560px)');
+  var canDeal = deck && cards.length > 0 && !reduced;
 
   var n = cards.length;
   var mid = (n - 1) / 2;
@@ -84,6 +101,9 @@
       c.dataset.count.replace(/ of /, ' <span>of ') + '</span>';
     caption.querySelector('h3').textContent = c.dataset.title;
     caption.querySelector('.deck__desc').textContent = c.dataset.desc;
+    // The button's visible label stays put; only the announced one
+    // tracks the step, so the caption's live region isn't doubled up.
+    if (zoomBtn) zoomBtn.setAttribute('aria-label', 'Zoom ' + c.dataset.count.toLowerCase() + ' — ' + c.dataset.title);
   };
 
   var render = function () {
@@ -124,7 +144,7 @@
     setCaption(top);
   };
 
-  if (live) {
+  if (canDeal) {
     var queued = false;
     var onScroll = function () {
       if (queued) return;
@@ -135,20 +155,32 @@
       });
     };
 
-    readMetrics();
-    render();
+    var sync = function () {
+      var want = tallEnough.matches;
+      if (want !== live) {
+        live = want;
+        deck.classList.toggle('is-live', live);
+        activeIndex = -1;
+      }
+      if (!live) return;
+      readMetrics();
+      setCaption(0);
+      render();
+    };
+
+    sync();
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () {
-      readMetrics();
-      render();
-    });
+    window.addEventListener('resize', sync);
+    // Rotating a phone changes which mode fits.
+    if (tallEnough.addEventListener) tallEnough.addEventListener('change', sync);
+    else if (tallEnough.addListener) tallEnough.addListener(sync);
 
     // Keyboard users can't scroll a card into the fan, so tabbing to
     // one moves the page to the point where it has landed.
     cards.forEach(function (card, i) {
       card.addEventListener('focus', function () {
-        if (!card.matches(':focus-visible')) return;
+        if (!live || !card.matches(':focus-visible')) return;
 
         var totalRun = deck.offsetHeight - window.innerHeight;
         if (totalRun <= 0) return;
@@ -170,7 +202,8 @@
     var lbTitle = document.getElementById('lbTitle');
     var lbDesc = document.getElementById('lbDesc');
     var closeBtn = lb.querySelector('.lightbox__close');
-    var source = null;
+    var source = null;      // the card whose poster is on screen
+    var opener = null;      // what the user actually activated
 
     var fill = function (card) {
       var img = card.querySelector('img');
@@ -197,8 +230,9 @@
       return typeof document.startViewTransition === 'function' && !reduced;
     };
 
-    var open = function (card) {
+    var open = function (card, from) {
       source = card;
+      opener = from || card;
       var img = card.querySelector('img');
 
       if (!canMorph()) {
@@ -225,11 +259,15 @@
 
     var close = function () {
       var card = source;
+      var back = opener;
       var img = card && card.querySelector('img');
       var restore = function () {
         if (img) img.style.viewTransitionName = '';
-        if (card) card.focus();
+        // Back to what was activated — returning focus to a card that
+        // is buried in the fan would scroll the deck out from under you.
+        if (back) back.focus();
         source = null;
+        opener = null;
       };
 
       if (!canMorph()) {
@@ -252,6 +290,14 @@
     cards.forEach(function (card) {
       card.addEventListener('click', function () { open(card); });
     });
+
+    // Touch route into the same lightbox: the fanned cards are mostly
+    // buried, so this opens whichever step the caption is describing.
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', function () {
+        open(cards[activeIndex] || cards[0], zoomBtn);
+      });
+    }
 
     lb.addEventListener('click', function (e) {
       if (e.target.hasAttribute('data-close')) close();

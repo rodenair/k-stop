@@ -137,9 +137,12 @@
       <a href="#store">The store</a>
       <a href="#gallery">Gallery</a>
       <a href="#visit">Visit</a>
+      <!-- The header CTA doesn't fit beside the burger, so it rides
+           inside the drop-down instead of disappearing on phones. -->
+      <a class="btn btn--sm nav__cta" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
     </nav>
 
-    <a class="btn btn--sm" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
+    <a class="btn btn--sm nav__btn" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
 
     <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -308,7 +311,17 @@
           <p class="deck__desc">Grab a bowl, spoon, fork and chopsticks from the rack before you start cooking.</p>
         </div>
 
-        <p class="deck__hint" id="deckHint">Scroll to reveal cards. Tap a card to zoom</p>
+        <!-- Fanned out, cards 1–5 expose only a ~26px sliver, which is
+             too small to aim at with a thumb. Touch gets an explicit
+             control for the step that's currently on top instead. -->
+        <p class="deck__hint" id="deckHint">
+          <span class="deck__hint--pointer">Scroll to reveal cards. Tap a card to zoom</span>
+          <span class="deck__hint--touch">Scroll to deal the six steps</span>
+        </p>
+
+        <button class="deck__zoom" id="deckZoom" type="button">
+          <span aria-hidden="true">＋</span> Zoom this step
+        </button>
 
         <!-- Sized by --spread so the script can read the resolved px
              value instead of re-implementing the clamp() in JS. -->
