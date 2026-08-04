@@ -220,6 +220,10 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 .head .sub{margin:0;font-size:1.05rem;color:var(--muted);line-height:1.6}
 .head--light .sub{color:var(--muted-light)}
 
+/* A second header inside a section — smaller than the section's own. */
+.head--mid{margin-bottom:2.5rem}
+.head--mid h3{font-size:clamp(1.6rem,3.6vw,2.4rem);margin-bottom:.9rem}
+
 .kicker{
   margin:0 0 .9rem;
   font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;
@@ -492,7 +496,11 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   font-family:var(--display);font-size:1.6rem;color:var(--red) !important;
 }
 
-.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem 1.5rem}
+/* The items are one or two words, so a 200px track was wide enough to
+   drop phones to a single column and to strand the fourth list on its
+   own row at tablet widths. 150px pairs them up at 375px and keeps all
+   four side by side from 768px on. */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2rem 1.5rem}
 .pick h4{
   font-family:var(--body);font-weight:700;
   font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;
