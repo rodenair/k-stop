@@ -163,6 +163,9 @@
       <a href="#gallery">Gallery</a>
       <a href="#family">Customers</a>
       <a href="#visit">Visit</a>
+      <!-- The header CTA is hidden once the bar collapses, so the
+           dropdown carries its own copy. Only ever one is rendered. -->
+      <a class="nav__cta" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
     </nav>
 
     <a class="btn btn--sm" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
@@ -228,6 +231,13 @@
                  width="1080" height="1080"
                  muted playsinline preload="metadata"
                  aria-label="A bowl of K-Stop ramyeon being built, from empty bowl to finished dish"></video>
+
+          <!-- Nothing in this section moves until the user scrolls,
+               so say so. Stays put for the whole pin. -->
+          <p class="scroll-cue">
+            <span class="scroll-cue__line" aria-hidden="true"></span>
+            <span class="scroll-cue__text"><span aria-hidden="true">//</span> Scroll</span>
+          </p>
         </div>
 
         <div class="build__side">

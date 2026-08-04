@@ -23,6 +23,7 @@
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 
   --wrap:1180px;
+  --nav-h:76px;
   --r:16px;
   --shadow:0 24px 60px -28px rgba(13,11,10,.45);
 }
@@ -113,18 +114,30 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 .nav__inner{display:flex;align-items:center;gap:1.5rem;min-height:76px}
 
-.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--cream);margin-right:auto}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--cream);margin-right:auto;min-width:0}
 .brand img{width:44px;height:44px;border-radius:50%;flex:none}
-.brand span{display:flex;flex-direction:column;line-height:1.15}
+.brand span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .brand strong{font-family:var(--display);font-size:1.15rem;letter-spacing:.01em}
-.brand small{font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted-light)}
+/* Nowrap keeps the tagline on one line — a few px of flex pressure
+   would otherwise fold it in two inside the 76px bar. If it ever does
+   run short of room it truncates rather than growing the bar. */
+.brand small{
+  font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted-light);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 
 .nav__links{display:flex;gap:1.75rem}
 .nav__links a{
   color:var(--cream);text-decoration:none;font-size:.9rem;font-weight:500;
   padding-bottom:2px;border-bottom:2px solid transparent;transition:border-color .2s ease,color .2s ease;
+  /* Without this, a tight bar shrinks the flex items and breaks labels
+     mid-phrase ("How / it / works") rather than overflowing visibly. */
+  white-space:nowrap;
 }
 .nav__links a:hover{border-bottom-color:var(--red);color:#fff}
+
+/* Only rendered inside the collapsed dropdown. */
+.nav__cta{display:none}
 
 .nav__toggle{
   display:none;
@@ -330,8 +343,18 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   height:calc(100vh + var(--run));
 }
 .build__sticky{
-  position:sticky;top:0;
-  height:100vh;
+  position:sticky;
+  /* The nav is sticky at top:0 and 76px tall, so it sits over the
+     first 76px of anything pinned behind it. On desktop the centred
+     content cleared it by chance; on a phone, where the content fills
+     the pin, it hid the top half of the video. */
+  top:var(--nav-h);
+  /* svh, not vh: on mobile 100vh resolves to the viewport with the
+     browser chrome *hidden*, so with the URL bar showing the pinned
+     content was ~90px taller than the visible area and overflow:hidden
+     silently ate the top of the video and the closing note. */
+  height:calc(100vh - var(--nav-h));
+  height:calc(100svh - var(--nav-h));
   display:grid;
   grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
   align-items:center;
@@ -341,9 +364,16 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   overflow:hidden;
 }
 
+/* Sized to the footage's own 1:1 ratio rather than to the column, so
+   the box *is* the picture. Previously the stage was taller than the
+   contained frame and anything pinned to its bottom-left — the scroll
+   cue — floated in the letterbox below the image. */
 .build__stage{
   display:grid;place-items:center;
-  height:min(78vh,660px);
+  position:relative;
+  width:min(100%,78vh,660px);
+  aspect-ratio:1;
+  margin-inline:auto;
 }
 .build__video{
   width:100%;height:100%;
@@ -393,6 +423,55 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   margin:0;font-size:.92rem;font-style:italic;color:var(--muted);
 }
 
+/* ---- Scroll cue ----
+   Sits in the bottom-left of the video stage. The bowl only builds
+   as you scroll, and until you do the section looks like a static
+   picture — this is the only thing telling you otherwise. */
+
+.scroll-cue{
+  position:absolute;left:1rem;bottom:1rem;z-index:2;
+  display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;
+  margin:0;
+  pointer-events:none;
+}
+
+.scroll-cue__line{
+  position:relative;
+  width:1px;height:46px;
+  background:linear-gradient(to bottom,rgba(13,11,10,.06),rgba(13,11,10,.22));
+  overflow:hidden;
+}
+/* A bead running the length of the line, in the signage red. */
+.scroll-cue__line::after{
+  content:"";
+  position:absolute;left:-1px;top:0;
+  width:3px;height:14px;border-radius:2px;
+  background:var(--red);
+  animation:cue-run 2.1s cubic-bezier(.65,0,.35,1) infinite;
+}
+@keyframes cue-run{
+  0%  {transform:translateY(-16px);opacity:0}
+  20% {opacity:1}
+  70% {opacity:1}
+  100%{transform:translateY(48px);opacity:0}
+}
+
+.scroll-cue__text{
+  font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.24em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.scroll-cue__text span{color:var(--red);margin-right:.2rem}
+
+/* Unpinned (reduced motion, no JS, short screens): there is no scrub
+   to prompt, so the cue would be misleading. */
+.build.is-static .scroll-cue{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .scroll-cue__line::after{display:none}
+}
+
 /* Reduced motion / no JS: no pin, poster frame, all copy readable. */
 .build.is-static{height:auto}
 .build.is-static .build__sticky{position:static;height:auto;padding:4rem 0}
@@ -403,14 +482,84 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .build{--run:300vh}
   .build__sticky{
     grid-template-columns:1fr;
-    align-content:center;
-    gap:1.25rem;
+    /* The copy takes the height it needs and the video absorbs
+       whatever is left. A fixed vh for the stage can't work here —
+       the copy block is a different fraction of the viewport on every
+       phone, so any constant either clips or leaves a hole. */
+    grid-template-rows:minmax(0,1fr) auto;
+    align-content:stretch;
+    /* The base rule centres items in their track; with the video out
+       of flow that left the stage at 0 height. Stretch fills it. */
+    align-items:stretch;
+    gap:1rem;
     text-align:center;
   }
-  .build__stage{height:min(46vh,380px)}
+  /* Sized by the grid row above. The video is taken out of flow so its
+     1:1 intrinsic ratio stops propping the track open — in flow it
+     reported a 335px min-content height and overflowed the pin by 88px
+     no matter what the track said. Absolute + contain lets it fill
+     whatever the row ends up being. */
+  /* Height comes from the grid row; the 1:1 ratio then derives the
+     width, and justify-self stops the stretch from overriding it. */
+  .build__stage{
+    height:100%;width:auto;max-width:100%;
+    min-height:0;justify-self:center;
+  }
+  .build__video{position:absolute;inset:0}
   .build__side{max-width:none;margin-inline:auto}
-  .build__steps li{justify-content:center}
+  .build__title{font-size:clamp(1.5rem,5.5vw,2rem);margin-bottom:.9rem}
+  .build__steps{margin-bottom:1rem}
+  .build__steps li{
+    justify-content:center;
+    padding:.34rem 0;
+    font-size:.94rem;
+  }
   .build__steps li span{min-width:0;margin-right:.2rem}
+  .build__note{font-size:.85rem}
+
+  /* The stage is only ~160px tall on a small phone — a 46px line plus
+     text would own a third of it. */
+  .scroll-cue{gap:.4rem;left:.7rem;bottom:.7rem}
+  .scroll-cue__line{height:26px}
+  .scroll-cue__text{font-size:.56rem;letter-spacing:.2em}
+  @keyframes cue-run{
+    0%  {transform:translateY(-14px);opacity:0}
+    20% {opacity:1}
+    70% {opacity:1}
+    100%{transform:translateY(28px);opacity:0}
+  }
+}
+
+/* Short phones: once the nav's 76px comes off the top there is only
+   ~477px left, and the copy block alone was eating 385px of it —
+   leaving an 84px thumbnail. The kicker repeats the heading and the
+   note repeats the steps, so they give way to a legible picture.
+   Taller phones (720px+) keep both. */
+@media (max-width:900px) and (max-height:640px){
+  .build__side .kicker{display:none}
+  .build__note{display:none}
+  .build__title{margin-bottom:.7rem}
+  .build__steps{margin-bottom:.5rem}
+  .build__steps li{padding:.2rem 0;font-size:.9rem}
+}
+
+/* Short viewports — landscape phones above all — can't hold the
+   stacked layout at any sensible type size (638px of content against
+   a 360px pin). Drop the pin and let the section scroll normally;
+   this mirrors the reduced-motion fallback, and the video still
+   scrubs as the section passes. */
+@media (max-height:520px){
+  .build{height:auto}
+  .build__sticky{position:static;height:auto;padding:3rem 0}
+  .build__stage{height:min(52vh,300px)}
+  .build__steps li{color:var(--ink)}
+  .build__steps li span{color:var(--red)}
+  /* Unpinned here too — the page scrolls normally, so no cue. */
+  .scroll-cue{display:none}
+  /* Nothing is competing for a fixed viewport any more, so the copy
+     the short-phone rule dropped comes back. */
+  .build__side .kicker{display:block}
+  .build__note{display:block}
 }
 
 /* ─────────────── Step deck ───────────────
@@ -763,9 +912,15 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .lightbox__close{top:0;right:0}
 }
 
-@media (max-width:780px){
-  html{scroll-padding-top:76px}
-
+/* Measured natural width of the full row — brand (297) + six links
+   (488) + CTA (119) + gaps — is 951px, so it needs a 991px viewport.
+   Collapsing at 780px left a band where flexbox silently crushed the
+   items instead: at 810px (iPad portrait) "How it works" stacked onto
+   three lines and the brand tagline wrapped inside the 76px bar.
+   plus the 15px reserved scrollbar gutter, so ~1006px in practice.
+   Collapsing at 1020px clears every phone and portrait tablet with
+   slack to spare, and still leaves the full bar on iPad landscape. */
+@media (max-width:1020px){
   .nav__toggle{display:flex}
   .nav__inner{gap:.75rem}
   .nav .btn--sm{display:none}
@@ -782,8 +937,57 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .nav__links a{padding:.85rem 0;border-bottom:1px solid var(--line-light)}
   .nav__links a:last-child{border-bottom:0}
 
-  .hero{min-height:auto;padding-bottom:4rem}
+  /* Carries the header CTA once the bar collapses. */
+  .nav__cta{
+    display:block;
+    margin-top:1rem;
+    background:var(--red);
+    text-align:center;
+    font-weight:700;
+    border-radius:999px;
+    padding:.85rem 1.25rem !important;
+    border-bottom:0 !important;
+  }
+  .nav__cta:hover{background:var(--red-dark);color:#fff}
+}
+
+/* Below this the logo, wordmark and hamburger have the bar to
+   themselves — the tagline can't fit beside them without truncating
+   to nothing useful, and it already appears in the hero copy. */
+@media (max-width:480px){
+  .brand small{display:none}
+}
+
+/* ---- Hero on small and short screens ---- */
+
+/* The facts row wraps on its own; forcing a column only helps once
+   a single fact no longer fits beside another. Above this, letting
+   it wrap keeps landscape phones from spending 180px of scarce
+   height on three stacked rows. */
+@media (max-width:560px){
   .hero__facts{flex-direction:column;gap:1rem}
+}
+
+/* "Your rules." is 281px at the default 3.1rem, which is 1px wider
+   than the 280px content column on a 320px phone — so it split into
+   "Your / rules." Only this width is affected; 360px up is untouched. */
+@media (max-width:360px){
+  .hero h1{font-size:2.75rem}
+  /* Keeps the location pill on one line inside a 280px column. */
+  .eyebrow{letter-spacing:.08em;font-size:.62rem;padding:.4rem .8rem}
+}
+
+/* The tel: link is the primary action on a phone but renders as a
+   19px-tall inline link. Matched on width as well as pointer type so
+   it also applies to narrow windows and touch laptops. */
+@media (max-width:780px), (pointer:coarse){
+  .hero__facts a{display:inline-flex;align-items:center;min-height:44px}
+}
+
+@media (max-width:780px){
+  html{scroll-padding-top:76px}
+
+  .hero{min-height:auto;padding-bottom:4rem}
 
   /* Shorter pin on phones — 420vh of scroll is a lot of thumb.
      The tighter spread keeps the rotated fan clear of both edges
@@ -793,6 +997,21 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
   .gallery{grid-auto-rows:200px}
   .g--tall{grid-row:span 1}
+}
+
+/* Landscape phones: the hero ran 2.65x the viewport height, most of it
+   the 172px top padding meant for a tall screen. Must sit after the
+   780px block, which also sets .hero padding-bottom. */
+@media (max-height:600px) and (orientation:landscape){
+  .hero{
+    padding-top:calc(2.25rem + 76px);
+    padding-bottom:2.25rem;
+  }
+  .hero h1{margin-bottom:1rem}
+  .lede{margin-bottom:1.5rem}
+  .hero__cta{margin-bottom:1.75rem}
+  .hero__facts{padding-top:1rem}
+  .hero__tagline{margin-top:1.75rem}
 }
 
 @media (prefers-reduced-motion:reduce){
