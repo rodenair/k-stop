@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- BEFORE DEPLOY: replace YOUR-DOMAIN.example with the live domain,
-     and set <lastmod> to the launch date. -->
+<!-- Canonical origin: https://k-stop.vercel.app
+     Bump <lastmod> whenever the page content meaningfully changes. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://YOUR-DOMAIN.example/</loc>
+    <loc>https://k-stop.vercel.app/</loc>
     <lastmod>2026-08-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>

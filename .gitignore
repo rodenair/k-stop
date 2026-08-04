@@ -1,0 +1,16 @@
+.vercel
+
+# Local tooling
+.claude/
+
+# Internal working docs — this repo is public.
+# CUSTOMER-PHOTOS.md in particular records which photos contain minors.
+CUSTOMER-PHOTOS.md
+emergent-prompt.md
+sample-scroll-video-animation.html
+
+# Unused source masters and spare shots. Every image the site actually
+# references has an optimised .webp committed beside it.
+image-free.png
+public/images/blog/
+public/images/*.jpg

@@ -1,7 +1,8 @@
 # K-Stop Korean Mart & DIY Ramyeon Nook
-# BEFORE DEPLOY: replace YOUR-DOMAIN.example with the live domain.
+# Canonical origin: https://k-stop.vercel.app
+# Update the Sitemap line if the site moves to a custom domain.
 
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-DOMAIN.example/sitemap.xml
+Sitemap: https://k-stop.vercel.app/sitemap.xml

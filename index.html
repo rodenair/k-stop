@@ -5,27 +5,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- ══ BEFORE DEPLOY ══════════════════════════════════════════
-     Replace every occurrence of https://YOUR-DOMAIN.example with
-     the live https:// origin (no trailing slash). It appears in
-     this file, robots.txt and sitemap.xml.
+<!-- ══ CANONICAL ORIGIN ═══════════════════════════════════════
+     Currently https://k-stop.vercel.app
+     Moving to a custom domain? Replace that origin everywhere it
+     appears — this file, robots.txt and sitemap.xml — and set up a
+     301 from the old origin so the canonical stays single.
      ═══════════════════════════════════════════════════════════ -->
 
 <title>K-Stop Korean Mart &amp; DIY Ramyeon Nook — Balanga City, Bataan</title>
 <meta name="description" content="Korean mart and DIY ramyeon bar on Camacho St., Balanga City. Pick your ramyeon, add toppings and cook it yourself. Korean snacks, hotpot and bento to go.">
 
-<link rel="canonical" href="https://YOUR-DOMAIN.example/">
+<link rel="canonical" href="https://k-stop.vercel.app/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0d0b0a">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="K-Stop Korean Mart &amp; DIY Ramyeon Nook">
 <meta property="og:locale" content="en_PH">
-<meta property="og:url" content="https://YOUR-DOMAIN.example/">
+<meta property="og:url" content="https://k-stop.vercel.app/">
 <meta property="og:title" content="K-Stop Korean Mart &amp; DIY Ramyeon Nook — Balanga City">
 <meta property="og:description" content="Your bowl, your rules. DIY ramyeon, hotpot, Korean snacks and drinks on Camacho St., San Jose, Balanga City.">
 <!-- Crawlers require an absolute URL here; a relative path is ignored. -->
-<meta property="og:image" content="https://YOUR-DOMAIN.example/public/images/image-shop-front.webp">
+<meta property="og:image" content="https://k-stop.vercel.app/public/images/image-shop-front.webp">
 <meta property="og:image:width" content="1050">
 <meta property="og:image:height" content="1400">
 <meta property="og:image:alt" content="K-Stop storefront lit up at night on Camacho Street">
@@ -33,7 +34,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="K-Stop Korean Mart &amp; DIY Ramyeon Nook — Balanga City">
 <meta name="twitter:description" content="Your bowl, your rules. DIY ramyeon, hotpot, Korean snacks and drinks in Balanga City, Bataan.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN.example/public/images/image-shop-front.webp">
+<meta name="twitter:image" content="https://k-stop.vercel.app/public/images/image-shop-front.webp">
 
 <link rel="icon" href="public/images/favicon-32.png" sizes="32x32">
 <link rel="icon" href="public/images/image-logo.webp" type="image/webp" sizes="256x256">
@@ -44,24 +45,29 @@
 <!-- The hero photo is the LCP element — fetch it at high priority. -->
 <link rel="preload" as="image" href="public/images/image-shop-front.webp" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="video" href="public/video/ramyeon.mp4" type="video/mp4">
 <link rel="stylesheet" href="styles.css">
+
+<!-- Set before first paint so returning visitors never see the intro
+     flash. Inline on purpose — a deferred script would be too late. -->
+<script>try{if(sessionStorage.getItem('kstop-intro')==='1'){document.documentElement.classList.add('intro-seen');}}catch(e){}</script>
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": ["Restaurant", "GroceryStore"],
-  "@id": "https://YOUR-DOMAIN.example/#business",
+  "@id": "https://k-stop.vercel.app/#business",
   "name": "K-Stop Korean Mart & DIY Ramyeon Nook",
   "alternateName": "K-Stop",
-  "url": "https://YOUR-DOMAIN.example/",
+  "url": "https://k-stop.vercel.app/",
   "description": "Korean mart and DIY ramyeon bar in Balanga City, Bataan. Pick your ramyeon, add toppings and cook it at your own induction station. Korean snacks, drinks, hotpot and bento to go.",
   "slogan": "Good food, good mood",
   "image": [
-    "https://YOUR-DOMAIN.example/public/images/image-shop-front.webp",
-    "https://YOUR-DOMAIN.example/public/images/image-shop4.webp",
-    "https://YOUR-DOMAIN.example/public/images/image-shop1.webp"
+    "https://k-stop.vercel.app/public/images/image-shop-front.webp",
+    "https://k-stop.vercel.app/public/images/image-shop4.webp",
+    "https://k-stop.vercel.app/public/images/image-shop1.webp"
   ],
-  "logo": "https://YOUR-DOMAIN.example/public/images/image-logo.webp",
+  "logo": "https://k-stop.vercel.app/public/images/image-logo.webp",
   "telephone": "+63-917-528-0162",
   "email": "kstop2026@gmail.com",
   "servesCuisine": "Korean",
@@ -119,6 +125,25 @@
 </head>
 <body>
 
+<!-- ───────────────────────── INTRO ─────────────────────────
+     Plays the ramyeon build once per session, then reveals the
+     hero. Visible by default so it never flashes in late; the
+     <noscript> rule below removes it entirely without JS. -->
+<noscript><style>.intro{display:none!important}</style></noscript>
+
+<div class="intro" id="intro">
+  <div class="intro__inner">
+    <video class="intro__video" id="introVideo"
+           src="public/video/ramyeon.mp4"
+           poster="public/video/ramyeon-poster.webp"
+           width="1080" height="1080"
+           muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <p class="intro__word">K-STOP</p>
+    <p class="intro__tag">Good food, good mood</p>
+  </div>
+  <button class="intro__skip" id="introSkip" type="button">Skip intro</button>
+</div>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
@@ -136,6 +161,7 @@
       <a href="#menu">Menu</a>
       <a href="#store">The store</a>
       <a href="#gallery">Gallery</a>
+      <a href="#family">Customers</a>
       <a href="#visit">Visit</a>
     </nav>
 
@@ -183,7 +209,48 @@
       </ul>
     </div>
 
-    <p class="hero__tagline">♥ Good food, good mood ♥</p>
+    <p class="hero__tagline">Good food, good mood</p>
+    
+  </section>
+
+  <!-- ───────────────────────── BUILD (scroll-scrubbed video) ───────────────────────── -->
+  <section class="section--build" id="build">
+    <div class="build">
+      <div class="build__sticky">
+
+        <div class="build__stage">
+          <!-- The source footage sits on pure white (verified 255,255,255),
+               so multiply blending drops the background against this light
+               section — no chroma key, no alpha video, no per-frame cost. -->
+          <video class="build__video" id="buildVideo"
+                 src="public/video/ramyeon.mp4"
+                 poster="public/video/ramyeon-poster.webp"
+                 width="1080" height="1080"
+                 muted playsinline preload="metadata"
+                 aria-label="A bowl of K-Stop ramyeon being built, from empty bowl to finished dish"></video>
+        </div>
+
+        <div class="build__side">
+          <p class="kicker">Watch it come together</p>
+          <h2 class="build__title">One bowl,<br><em>built your way.</em></h2>
+
+          <!-- data-at values are matched to the actual footage:
+               broth 0.5s, noodles 1.0s, pork 1.5s, egg 2.0s,
+               toppings 3.0s, steam + chopsticks 4.0s (of 5.04s). -->
+          <ol class="build__steps" id="buildSteps">
+            <li data-at="0"><span>그릇</span> Start with an empty bowl</li>
+            <li data-at="0.09"><span>국물</span> Pour in the broth</li>
+            <li data-at="0.19"><span>면</span> Drop in the noodles</li>
+            <li data-at="0.33"><span>고기</span> Add pork and egg</li>
+            <li data-at="0.55"><span>김치</span> Kimchi, enoki and crab stick</li>
+            <li data-at="0.78"><span>젓가락</span> Steam up, chopsticks in</li>
+          </ol>
+
+          <p class="build__note">Every bowl at K-Stop is assembled by you, at your own station.</p>
+        </div>
+
+      </div>
+    </div>
   </section>
 
   <!-- ───────────────────────── OFFER ───────────────────────── -->
@@ -438,6 +505,62 @@
           <figcaption>Camacho St. at night</figcaption>
         </figure>
       </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── CUSTOMERS ─────────────────────────
+       ⚠ BEFORE DEPLOY: these are identifiable customers, several of
+       them children. Confirm consent from each person (and a parent
+       for every minor) before this page goes public. See the
+       consent checklist in CUSTOMER-PHOTOS.md. -->
+  <section class="section" id="family">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker">K-Stop family</p>
+        <h2>Real people, real bowls</h2>
+        <p class="sub">Barkada nights, family dinners and after-school snack runs — this is a normal week at the Nook.</p>
+      </header>
+    </div>
+
+    <!-- Every tile is cropped to exactly 800x600 so the grid can't
+         go ragged and no source collage gets sliced mid-panel. -->
+    <div class="wall" id="wall">
+      <figure class="wall__item">
+        <img src="public/images/customers/family-floor-table.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="A family sharing gold hotpots at the floor-seating table at K-Stop">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/friends-drinks.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="Three friends with iced drinks in front of the MAKE MEMORIES wall at K-Stop">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/busy-room.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="A full room of customers eating and chatting under the ramyeon wall at K-Stop Balanga">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/hotpot-table.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="Customers with gold hotpots at a table by the MAKE MEMORIES wall">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/family-hotpot.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="A family giving a thumbs up over hotpots at K-Stop">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/couple-trays.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="Two customers carrying trays of gold hotpots at the K-Stop entrance">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/family-window.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="A family at the window-side floor table at K-Stop">
+      </figure>
+      <figure class="wall__item">
+        <img src="public/images/customers/shop-and-nook.webp" width="800" height="600" loading="lazy" decoding="async"
+             alt="Customers at the cooking stations under the Ramyeon Nook neon sign">
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <p class="foot-note">Photos shared by our customers and the K-Stop team. Tag us on Facebook and you might land on this wall.</p>
     </div>
   </section>
 

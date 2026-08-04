@@ -33,6 +33,11 @@
    doesn't shift the layout sideways. */
 html{scroll-behavior:smooth;scroll-padding-top:88px;scrollbar-gutter:stable}
 
+/* When the JS smooth scroller is running it owns the easing —
+   native smooth would fight it and stutter. Anchor jumps are
+   routed through the same lerp instead. */
+html.has-smooth{scroll-behavior:auto}
+
 body{
   margin:0;
   font-family:var(--body);
@@ -243,6 +248,170 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 }
 .card h3{font-size:1.32rem;margin-bottom:.7rem}
 .card p{margin:0;font-size:.96rem;color:var(--muted);line-height:1.6}
+
+/* ─────────────── Intro ───────────────
+   Full-screen once-per-session cover. Light background for the
+   same reason as the build section: the footage sits on white,
+   so multiply erases it.
+   ───────────────────────────────────── */
+
+.intro{
+  position:fixed;inset:0;z-index:500;
+  background:#fbf7ef;
+  display:grid;
+  grid-template-rows:1fr auto;
+  place-items:center;
+  padding:clamp(1.25rem,4vw,2.5rem);
+  transition:opacity .7s ease, visibility .7s ease;
+}
+.intro__inner{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;
+  gap:.25rem;
+  max-width:100%;
+}
+.intro__video{
+  width:min(62vw,min(58vh,520px));
+  height:auto;
+  aspect-ratio:1/1;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+}
+.intro__word{
+  margin:.25rem 0 0;
+  font-family:var(--display);
+  font-size:clamp(1.6rem,5vw,2.6rem);
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.intro__tag{
+  margin:0;
+  font-size:clamp(.62rem,1.8vw,.72rem);
+  font-weight:700;text-transform:uppercase;letter-spacing:.28em;
+  color:var(--red);
+}
+.intro__skip{
+  justify-self:center;
+  background:transparent;
+  border:1px solid rgba(13,11,10,.2);
+  border-radius:999px;
+  padding:.5rem 1.35rem;
+  font-family:var(--body);font-size:.78rem;font-weight:600;
+  letter-spacing:.08em;
+  color:var(--muted);
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.intro__skip:hover{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+
+/* Dismissed — faded out and pulled from the a11y tree. */
+.intro.is-done{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Returning visitor this session, or no motion wanted: never show it. */
+.intro-seen .intro{display:none}
+@media (prefers-reduced-motion:reduce){
+  .intro{display:none}
+}
+
+/* ─────────────── Scroll-scrubbed build ───────────────
+   Scroll position drives video.currentTime. The section is light
+   on purpose: the footage is a bowl on pure white, so multiply
+   blending erases the background for free.
+   ───────────────────────────────────────────────────── */
+
+.section--build{
+  background:#fbf7ef;
+  color:var(--ink);
+}
+
+.build{
+  --run:420vh;
+  position:relative;
+  height:calc(100vh + var(--run));
+}
+.build__sticky{
+  position:sticky;top:0;
+  height:100vh;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:center;
+  gap:clamp(1.5rem,5vw,4rem);
+  width:min(100% - 2.5rem,var(--wrap));
+  margin-inline:auto;
+  overflow:hidden;
+}
+
+.build__stage{
+  display:grid;place-items:center;
+  height:min(78vh,660px);
+}
+.build__video{
+  width:100%;height:100%;
+  object-fit:contain;
+  /* Kills the white backdrop against the light section. */
+  mix-blend-mode:multiply;
+}
+
+.build__side{max-width:30em}
+.build__title{
+  font-size:clamp(1.9rem,4.2vw,3rem);
+  margin-bottom:1.75rem;
+}
+.build__title em{color:var(--red);font-style:normal}
+
+.build__steps{
+  list-style:none;margin:0 0 2rem;padding:0;
+  counter-reset:build;
+}
+.build__steps li{
+  display:flex;align-items:baseline;gap:.85rem;
+  padding:.6rem 0;
+  font-size:clamp(.95rem,1.6vw,1.08rem);
+  color:#a89d93;
+  border-bottom:1px solid rgba(13,11,10,.08);
+  transition:color .3s ease, transform .3s ease;
+}
+.build__steps li:last-child{border-bottom:0}
+.build__steps li span{
+  flex:none;
+  min-width:2.6em;
+  font-weight:700;font-size:.82em;
+  color:#c9beb2;
+  transition:color .3s ease;
+}
+/* Beats already reached */
+.build__steps li.is-done{color:#6d635c}
+.build__steps li.is-done span{color:var(--red)}
+/* The beat currently on screen */
+.build__steps li.is-now{
+  color:var(--ink);font-weight:600;
+  transform:translateX(4px);
+}
+.build__steps li.is-now span{color:var(--red)}
+
+.build__note{
+  margin:0;font-size:.92rem;font-style:italic;color:var(--muted);
+}
+
+/* Reduced motion / no JS: no pin, poster frame, all copy readable. */
+.build.is-static{height:auto}
+.build.is-static .build__sticky{position:static;height:auto;padding:4rem 0}
+.build.is-static .build__steps li{color:var(--ink)}
+.build.is-static .build__steps li span{color:var(--red)}
+
+@media (max-width:900px){
+  .build{--run:300vh}
+  .build__sticky{
+    grid-template-columns:1fr;
+    align-content:center;
+    gap:1.25rem;
+    text-align:center;
+  }
+  .build__stage{height:min(46vh,380px)}
+  .build__side{max-width:none;margin-inline:auto}
+  .build__steps li{justify-content:center}
+  .build__steps li span{min-width:0;margin-right:.2rem}
+}
 
 /* ─────────────── Step deck ───────────────
    Scroll deals six poster cards into a horizontal fan. The
@@ -497,6 +666,48 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   padding:2.5rem 1.25rem 1rem;
   font-size:.82rem;font-weight:600;letter-spacing:.04em;color:#fff;
   background:linear-gradient(to top,rgba(13,11,10,.85),transparent);
+}
+
+/* ─────────────── Customer wall ───────────────
+   Wider than the standard column so it reads as a room full of
+   people rather than a tidy little gallery. */
+
+/* Fixed 4 columns x 2 rows for 8 tiles — auto-fit plus row spans
+   left holes in the grid and the whole thing read as ragged. */
+.wall{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:.6rem;
+  width:min(100% - 1.5rem,1400px);
+  margin:0 auto 2rem;
+}
+.wall__item{
+  position:relative;margin:0;overflow:hidden;
+  aspect-ratio:4/3;
+  border-radius:12px;
+  background:var(--ink-2);
+}
+.wall__item img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:transform .6s cubic-bezier(.22,.61,.36,1);
+}
+.wall__item:hover img{transform:scale(1.045)}
+
+/* A warm wash so the mixed phone-camera colour temperatures sit
+   together instead of clashing. Lifts on hover. */
+.wall__item::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(224,35,31,.06),rgba(13,11,10,.14));
+  opacity:1;transition:opacity .4s ease;
+  pointer-events:none;
+}
+.wall__item:hover::after{opacity:0}
+
+/* Only 4 and 2 divide 8 tiles evenly — a 3-column step would leave
+   a hole in the last row, which is what made this look ragged. */
+@media (max-width:680px){
+  .wall{grid-template-columns:repeat(2,1fr);gap:.45rem}
 }
 
 /* ─────────────── Visit ─────────────── */

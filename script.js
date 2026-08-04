@@ -9,6 +9,145 @@
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
 
+  /* ---------- Smooth scroll ----------
+     Eases the window toward a target position instead of jumping.
+     Deliberately kept off touch devices (native momentum is better
+     than anything we'd fake) and off for reduced-motion.
+
+     It drives the real window scroll rather than transforming a
+     wrapper, so position:sticky, the scrollbar, find-in-page and
+     anchor offsets all keep working. */
+
+  var EASE = 0.12;      // higher = snappier, lower = floatier
+  var WHEEL_MULT = 1;
+  var LINE_HEIGHT = 16; // for deltaMode 1 (lines) wheel events
+
+  var smoothOK = !reduced && window.matchMedia('(pointer: fine)').matches;
+
+  if (smoothOK) {
+    document.documentElement.classList.add('has-smooth');
+
+    var sTarget = window.scrollY;
+    var sCurrent = sTarget;
+    var sFrame = null;
+    var sLastSet = Math.round(sCurrent);
+
+    var maxScroll = function () {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    var sTick = function () {
+      sCurrent += (sTarget - sCurrent) * EASE;
+      if (Math.abs(sTarget - sCurrent) < 0.4) sCurrent = sTarget;
+
+      sLastSet = Math.round(sCurrent);
+      window.scrollTo(0, sLastSet);
+
+      sFrame = sCurrent !== sTarget ? requestAnimationFrame(sTick) : null;
+    };
+
+    var kick = function () {
+      if (sFrame === null) sFrame = requestAnimationFrame(sTick);
+    };
+
+    var locked = function () { return document.body.classList.contains('is-locked'); };
+
+    window.addEventListener('wheel', function (e) {
+      if (locked() || e.ctrlKey) return;  // ctrl+wheel is zoom — leave it
+      e.preventDefault();
+      var d = e.deltaY * (e.deltaMode === 1 ? LINE_HEIGHT : 1) * WHEEL_MULT;
+      sTarget = clamp(sTarget + d, 0, maxScroll());
+      kick();
+    }, { passive: false });
+
+    // Anything that moves the page by other means — scrollbar drag,
+    // keyboard, find-in-page, our own focus handlers — resyncs us.
+    window.addEventListener('scroll', function () {
+      if (Math.abs(window.scrollY - sLastSet) <= 1) return;
+      sTarget = sCurrent = window.scrollY;
+      if (sFrame !== null) { cancelAnimationFrame(sFrame); sFrame = null; }
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+      sTarget = clamp(sTarget, 0, maxScroll());
+    });
+
+    // Anchor links, eased through the same pipe.
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!link) return;
+
+      var id = link.getAttribute('href');
+      if (id === '#' || id.length < 2) return;
+
+      var dest = document.querySelector(id);
+      if (!dest) return;
+
+      e.preventDefault();
+      var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      sTarget = clamp(window.scrollY + dest.getBoundingClientRect().top - pad, 0, maxScroll());
+      kick();
+    });
+  }
+
+  /* ---------- Intro ----------
+     Plays the ramyeon build once per session then reveals the page.
+     Every exit path is covered: it ends, the user skips, the user
+     interacts, or a hard timeout fires. It must never trap anyone. */
+
+  var intro = document.getElementById('intro');
+
+  if (intro) {
+    var introVideo = document.getElementById('introVideo');
+    var introSkip = document.getElementById('introSkip');
+    var seen = false;
+    try { seen = sessionStorage.getItem('kstop-intro') === '1'; } catch (e) {}
+
+    var dismissIntro = function () {
+      if (intro.classList.contains('is-done')) return;
+      intro.classList.add('is-done');
+      document.body.classList.remove('is-locked');
+      try { sessionStorage.setItem('kstop-intro', '1'); } catch (e) {}
+      if (introVideo) { try { introVideo.pause(); } catch (e) {} }
+      // Drop it from the DOM once the fade finishes.
+      setTimeout(function () { if (intro.parentNode) intro.parentNode.removeChild(intro); }, 800);
+      window.removeEventListener('keydown', onIntroKey);
+      window.removeEventListener('wheel', dismissIntro);
+      window.removeEventListener('touchmove', dismissIntro);
+    };
+
+    var onIntroKey = function () { dismissIntro(); };
+
+    if (seen || reduced) {
+      // Never runs for a returning visitor or a reduced-motion user.
+      intro.parentNode.removeChild(intro);
+    } else {
+      document.body.classList.add('is-locked');
+      window.scrollTo(0, 0);
+
+      introSkip.addEventListener('click', dismissIntro);
+      window.addEventListener('keydown', onIntroKey);
+      window.addEventListener('wheel', dismissIntro, { passive: true });
+      window.addEventListener('touchmove', dismissIntro, { passive: true });
+
+      if (introVideo) {
+        // 5s is long for a cover; 1.5x keeps the whole build but lands ~3.4s.
+        introVideo.playbackRate = 1.5;
+        introVideo.addEventListener('ended', dismissIntro);
+        introVideo.addEventListener('error', dismissIntro);
+
+        var playAttempt = introVideo.play();
+        if (playAttempt && playAttempt.catch) {
+          // Autoplay refused (data saver, battery saver) — don't stall.
+          playAttempt.catch(function () { dismissIntro(); });
+        }
+      }
+
+      // Backstop: whatever happens, the page is usable by 6s.
+      setTimeout(dismissIntro, 6000);
+    }
+  }
+
   /* ---------- Mobile nav ---------- */
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
@@ -35,6 +174,114 @@
     };
     window.addEventListener('scroll', onNavScroll, { passive: true });
     onNavScroll();
+  }
+
+  /* ---------- Scroll-scrubbed ramyeon build ----------
+     Scroll progress across the pinned section maps onto
+     video.currentTime, so the bowl assembles under the user's thumb. */
+
+  var buildWrap = document.querySelector('.build');
+  var video = document.getElementById('buildVideo');
+  var steps = buildWrap
+    ? Array.prototype.slice.call(buildWrap.querySelectorAll('.build__steps li'))
+    : [];
+
+  if (buildWrap && video) {
+    var duration = 0;
+    var lastSeek = -1;
+
+    var paintSteps = function (p) {
+      var nowIndex = -1;
+      steps.forEach(function (li, i) {
+        var reachedAt = parseFloat(li.getAttribute('data-at'));
+        var done = p >= reachedAt;
+        li.classList.toggle('is-done', done);
+        if (done) nowIndex = i;
+      });
+      steps.forEach(function (li, i) {
+        li.classList.toggle('is-now', i === nowIndex);
+      });
+    };
+
+    var renderBuild = function () {
+      var total = buildWrap.offsetHeight - window.innerHeight;
+      var p = total > 0
+        ? clamp(-buildWrap.getBoundingClientRect().top / total, 0, 1)
+        : 0;
+
+      if (duration) {
+        // Stop a hair short of the end — seeking to exactly duration
+        // can bounce back to frame 0 in some browsers.
+        var t = p * (duration - 0.05);
+        if (Math.abs(t - lastSeek) > 0.008) {
+          lastSeek = t;
+          try { video.currentTime = t; } catch (e) { /* not seekable yet */ }
+        }
+      }
+      paintSteps(p);
+    };
+
+    var goStatic = function () {
+      buildWrap.classList.add('is-static');
+      steps.forEach(function (li) { li.classList.remove('is-now'); });
+    };
+
+    if (reduced) {
+      goStatic();
+    } else {
+      // iOS won't seek a video it considers untouched; a muted
+      // play/pause on the first interaction unlocks it.
+      var primed = false;
+      var prime = function () {
+        if (primed) return;
+        primed = true;
+        var p = video.play();
+        if (p && p.then) {
+          p.then(function () { video.pause(); }).catch(function () {});
+        }
+      };
+      ['touchstart', 'pointerdown', 'scroll'].forEach(function (evt) {
+        window.addEventListener(evt, prime, { once: true, passive: true });
+      });
+
+      // The clip is ~1.1MB — too much to spend on first paint when it
+      // sits below the fold. Pull the full file only once the section
+      // is within about 1.5 viewports, which is well before it pins.
+      if ('IntersectionObserver' in window) {
+        var fetcher = new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting) return;
+          video.preload = 'auto';
+          video.load();
+          fetcher.disconnect();
+        }, { rootMargin: '150% 0px 150% 0px' });
+        fetcher.observe(buildWrap);
+      } else {
+        video.preload = 'auto';
+      }
+
+      var onMeta = function () {
+        duration = video.duration || 0;
+        renderBuild();
+      };
+      if (video.readyState >= 1) onMeta();
+      else video.addEventListener('loadedmetadata', onMeta);
+
+      // If the file can't decode, fall back to the poster frame.
+      video.addEventListener('error', goStatic);
+
+      var buildQueued = false;
+      window.addEventListener('scroll', function () {
+        if (buildQueued) return;
+        buildQueued = true;
+        requestAnimationFrame(function () {
+          buildQueued = false;
+          renderBuild();
+        });
+      }, { passive: true });
+
+      window.addEventListener('resize', renderBuild);
+      renderBuild();
+    }
   }
 
   /* ---------- Step deck ----------

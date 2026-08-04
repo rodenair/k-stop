@@ -1,0 +1,18 @@
+# Internal working docs — must never be publicly served.
+# CUSTOMER-PHOTOS.md in particular records which photos contain minors.
+CUSTOMER-PHOTOS.md
+emergent-prompt.md
+sample-scroll-video-animation.html
+
+# Unused source masters. Every one of these has an optimised .webp
+# beside it that the site actually references; shipping the originals
+# would add ~40MB to a page that transfers 428KB.
+image-free.png
+public/images/blog/
+public/images/*.jpg
+public/images/*.png
+public/images/products/*.png
+
+# ...except the two PNGs the page does reference.
+!public/images/favicon-32.png
+!public/images/apple-touch-icon.png
