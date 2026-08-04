@@ -1,0 +1,7 @@
+# K-Stop Korean Mart & DIY Ramyeon Nook
+# BEFORE DEPLOY: replace YOUR-DOMAIN.example with the live domain.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://YOUR-DOMAIN.example/sitemap.xml
