@@ -33,6 +33,27 @@
 
   var lockedY = 0;
 
+  /* The step deck takes the page over while it is dealing cards, and
+     anything else that scrolls has to stand down for that. Both hooks
+     are replaced further down — by the deck and by the smooth
+     scroller — and are no-ops until then. */
+  var pageHeld = function () { return false; };
+  var onPageJump = function () {};
+
+  /* Moves the window with no animation. The root carries
+     scroll-behavior:smooth for touch devices, which would otherwise
+     animate jumps that have to land instantly. Anything easing the
+     page is resynced on the spot rather than waiting for the scroll
+     event, which lands a frame too late to stop it fighting back. */
+  var jumpTo = function (y) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = prev;
+    onPageJump();
+  };
+
   var lockScroll = function () {
     if (document.body.classList.contains('is-locked')) return;
     lockedY = window.scrollY;
@@ -44,15 +65,7 @@
     if (!document.body.classList.contains('is-locked')) return;
     document.body.classList.remove('is-locked');
     document.body.style.top = '';
-
-    // The root carries scroll-behavior:smooth for touch devices, which
-    // would animate this restore instead of putting the page straight
-    // back where it was.
-    var root = document.documentElement;
-    var prev = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, lockedY);
-    root.style.scrollBehavior = prev;
+    jumpTo(lockedY);
   };
 
   /* ---------- Smooth scroll ----------
@@ -98,8 +111,25 @@
 
     var locked = function () { return document.body.classList.contains('is-locked'); };
 
+    // Whatever moved the page out from under us — a jump, the deck
+    // handing control back — this puts the easing back on it.
+    onPageJump = function () {
+      sTarget = sCurrent = window.scrollY;
+      sLastSet = Math.round(sCurrent);
+      if (sFrame !== null) { cancelAnimationFrame(sFrame); sFrame = null; }
+    };
+
     window.addEventListener('wheel', function (e) {
       if (locked() || e.ctrlKey) return;  // ctrl+wheel is zoom — leave it
+
+      /* The deck's own handler sits deeper in the tree, so it has
+         already had this event and decided whether to keep it. While
+         it is holding the page we must not ease underneath it — and
+         the gesture it lets through is the one that frees the page,
+         which lands here with the scroll already parked at the pin's
+         edge for us to carry on from. */
+      if (pageHeld()) return;
+
       e.preventDefault();
       var d = e.deltaY * (e.deltaMode === 1 ? LINE_HEIGHT : 1) * WHEEL_MULT;
       sTarget = clamp(sTarget + d, 0, maxScroll());
@@ -346,10 +376,21 @@
   }
 
   /* ---------- Step deck ----------
-     The pin is divided into one band of scroll per card. Crossing a
-     band boundary deals the next card; nothing is ever caught
-     half-dealt, so a card is either fully on the stage or fully off
-     it. CSS transitions carry the move between the two states.
+     A card is either fully on the stage or fully off it; CSS
+     transitions carry the move between the two states.
+
+     Which card is showing is driven by input, not by scroll position.
+     Once the pin has the stage on screen the deck takes the page: the
+     wheel, a swipe and the arrow keys are consumed instead of
+     scrolling, and each gesture advances `step` by exactly one card.
+     The next gesture is only accepted once that card's transition has
+     finished, so a hard flick and a single wheel notch do the same
+     thing — two cards never arrive together and none is ever skipped.
+     Scroll is handed back to the page at either end of the deck.
+
+     Reading scroll position instead was what this replaced. Progress
+     across the pin is continuous, so a fast wheel could cross two or
+     three bands between renders and deal that many cards in one frame.
 
      Wide screens lay the dealt cards out as a flat horizontal row,
      centred throughout: each card already on the stage slides half a
@@ -369,10 +410,26 @@
   var caption = document.getElementById('deckCaption');
   var ruler = document.getElementById('deckRuler');
 
-  // How far past a boundary the scroll has to travel before the deal
-  // commits, as a fraction of one band. Without it a card flickers in
-  // and out while the user rests right on a boundary.
-  var HYST = 0.2;
+  /* Input tuning. A trackpad flick keeps firing wheel events for a
+     second or more after the fingers lift, so a gesture isn't over
+     when the deltas stop being large — it's over when they stop
+     arriving. GESTURE_GAP is the quiet that ends one. */
+  var WHEEL_MIN = 12;     // normalised px before a wheel counts as intent
+  var GESTURE_GAP = 140;  // ms of silence that closes a gesture
+  var SWIPE_MIN = 44;     // px of finger travel that commits a swipe
+  var EDGE = 24;          // px of slack at each end of the pin
+  var CATCH_QUIET = 300;  // ms of stillness that ends the momentum catch
+  var CATCH_MAX = 2500;   // ms the catch can last however hard the fling
+
+  /* Only a touch fling leaves momentum running that no handler can
+     cancel. Everywhere else a page that moves while the deck is
+     holding it is someone meaning to leave, and gets to.
+
+     `any-pointer` rather than `pointer`: a laptop with a touchscreen
+     reports a fine primary pointer and can still be flung, and being
+     wrong that way costs a swallowed scrollbar drag, where the other
+     way costs the whole deck. */
+  var hasMomentum = window.matchMedia('(any-pointer: coarse)').matches;
 
   var live = false;
 
@@ -390,6 +447,21 @@
   var SLIDE = 44;     // how far a card slides as it arrives or leaves
   var step = -1;      // newest dealt card; -1 until the first paint
   var activeIndex = -1;
+
+  // The machine: which card is up, whether it is still moving, and the
+  // one direction allowed to be waiting behind it.
+  var active = false;    // the deck holds the page and is eating input
+  var armed = true;      // false between a release and leaving the pin
+  var animating = false; // a card is mid-transition
+  var queued = 0;        // pending direction, latest wins
+  var lockY = 0;         // where the page is parked while active
+  var catchUntil = 0;    // momentum is swallowed until this timestamp
+  var catchCap = 0;      // and never past this one
+  var wasOutside = true; // the page was last seen clear of the pin
+  var moveMs = 500;      // longest card transition, read back from the CSS
+
+  // Everything that scrolls checks this before touching the page.
+  pageHeld = function () { return active; };
 
   var readMetrics = function () {
     single = singleQuery.matches;
@@ -488,48 +560,425 @@
     setCaption(step);
   };
 
-  var render = function (force) {
-    if (!live) return;
+  /* ---------- Pin geometry ----------
+     Where the pin starts in document coordinates and how far it runs.
+     The same two measurements pinProgress takes, kept apart here
+     because the deck needs the ends themselves rather than a fraction
+     between them. */
+  var geom = function () {
+    var top = parseFloat(getComputedStyle(deckSticky).top) || 0;
+    return {
+      run: deck.offsetHeight - deckSticky.offsetHeight - top,
+      pinAt: deck.getBoundingClientRect().top + window.scrollY - top
+    };
+  };
 
-    // Which band the scroll is sitting in, as a real number: 0 while
-    // only card 1 is out, n at the far end of the pin.
-    var raw = pinProgress(deck, deckSticky) * n;
-    var nominal = clamp(Math.floor(raw), 0, n - 1);
+  /* The lock lasts exactly as long as the CSS says the move does, read
+     back from the card rather than repeated here so the two can't
+     drift apart. */
+  var readMoveMs = function () {
+    var cs = getComputedStyle(cards[0]);
+    var durs = String(cs.transitionDuration).split(',');
+    var delays = String(cs.transitionDelay).split(',');
+    var max = 0;
 
-    if (nominal > step && raw >= nominal + HYST) step = nominal;
-    else if (nominal < step && raw <= nominal + 1 - HYST) step = nominal;
-    else if (!force) return;
+    for (var i = 0; i < durs.length; i++) {
+      var t = (parseFloat(durs[i]) || 0) + (parseFloat(delays[i]) || 0);
+      if (t > max) max = t;
+    }
+    return max > 0 ? max * 1000 : 500;
+  };
 
-    if (step < 0) step = nominal;
+  /* ---------- The move ----------
+     One card at a time, and the lock is held until the transition that
+     carries it has actually finished. */
+
+  var endTimer = 0;
+  var nextFrame = 0;
+
+  var onTransitionEnd = function (e) {
+    // Every card shares the one transition, so the arriving card
+    // finishing means they all have. `.fcard__inner` has its own hover
+    // transform which bubbles through here; the target check drops it.
+    if (e.propertyName !== 'transform' || e.target !== cards[step]) return;
+    settle();
+  };
+
+  var stopWait = function () {
+    if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
+    if (nextFrame) { cancelAnimationFrame(nextFrame); nextFrame = 0; }
+    deckStage.removeEventListener('transitionend', onTransitionEnd);
+  };
+
+  var waitForCard = function () {
+    deckStage.addEventListener('transitionend', onTransitionEnd);
+    // A card that happens to land where it already was never fires
+    // transitionend at all, so this backstop lifts the lock either way.
+    endTimer = setTimeout(settle, moveMs + 80);
+  };
+
+  var settle = function () {
+    if (!animating) return;
+    stopWait();
+
+    var d = queued;
+    queued = 0;
+
+    if (!d) { animating = false; return; }
+
+    /* Deal the queued card on the next frame rather than from inside
+       this event: the transitionend events for the move that just
+       finished are still being delivered, and one of them landing on
+       the incoming card would read as it having already arrived. The
+       lock stays on across the gap so nothing slips in. */
+    nextFrame = requestAnimationFrame(function () {
+      nextFrame = 0;
+      animating = false;
+      advance(d);
+    });
+  };
+
+  var advance = function (dir) {
+    var target = clamp(step + dir, 0, n - 1);
+    if (target === step) return;
+
+    animating = true;
+    step = target;
     paint();
+    parkForExit();
+    waitForCard();
+  };
+
+  /* One direction can be waiting, and the latest one wins. Holding a
+     count instead would let a long flick spend the rest of the deck. */
+  var push = function (dir) {
+    if (animating) queued = dir;
+    else advance(dir);
+  };
+
+  // Tabbing to a card, or arriving at the pin from the far side, lands
+  // on it directly rather than dealing every card in between.
+  var jumpToCard = function (i) {
+    stopWait();
+    animating = false;
+    queued = 0;
+
+    i = clamp(i, 0, n - 1);
+    if (i === step) return;
+
+    animating = true;
+    step = i;
+    paint();
+    parkForExit();
+    waitForCard();
+  };
+
+  var atEnd = function (dir) {
+    return !animating && !queued && (dir > 0 ? step >= n - 1 : step <= 0);
+  };
+
+  /* The gesture that eventually leaves has to flow straight out into
+     the document, and it can't do that from the middle of the runway
+     the pin still occupies. So the moment an end card lands, the page
+     is walked to the boundary it will leave through — while the reader
+     is watching a card move, not while they are mid-swipe.
+
+     Nothing moves on screen: the stage is sticky the whole way along
+     the run, so it sits in exactly the same place at either position.
+     This used to be done in the release itself, where it added a
+     screenful or three of scroll to whatever the leaving flick was
+     already worth, and read as the page being shoved. */
+  var parkForExit = function () {
+    if (!active) return;
+
+    var g = geom();
+    if (g.run <= 0) return;
+
+    // Short of the boundary itself, so a stray pixel of drift can't
+    // tip the deck out of a pin it is still meant to be holding.
+    var to = step <= 0 ? g.pinAt + EDGE
+           : step >= n - 1 ? g.pinAt + g.run - EDGE
+           : lockY;
+
+    if (Math.abs(to - lockY) < 1) return;
+    lockY = to;
+    jumpTo(lockY);
+  };
+
+  /* ---------- Gesture window ----------
+     Momentum is the whole problem: one flick of a trackpad arrives as
+     dozens of wheel events over more than a second, and the deltas
+     stay well above any sensible threshold for much of it. So a
+     gesture is held open by traffic of any size and only closes after
+     the wheel has been quiet — one flick deals one card however hard
+     it was thrown. */
+
+  var gestureLive = false;
+  var gestureTimer = 0;
+
+  var keepGesture = function () {
+    if (gestureTimer) clearTimeout(gestureTimer);
+    gestureTimer = setTimeout(function () { gestureLive = false; }, GESTURE_GAP);
+  };
+
+  var holdGesture = function () {
+    gestureLive = true;
+    keepGesture();
+  };
+
+  /* ---------- Taking and handing back the page ---------- */
+
+  var activate = function (fromTop) {
+    var now = Date.now();
+
+    active = true;
+    lockY = window.scrollY;
+
+    // Anything still easing the page toward a target past the deck is
+    // stopped where it stands — the wheel that set it going is ours
+    // now, and its leftover travel is not.
+    jumpTo(lockY);
+
+    /* The fling that carried the user in is still running, and native
+       momentum can't be cancelled from a handler once it has started.
+       A long swipe coasts for well over a second, which is more than
+       enough to carry the whole deck past unseen, so the page is put
+       back for as long as that tail keeps shoving it. The window
+       trails the last shove rather than the arrival; the cap is there
+       so a page moving for some other reason can't be held for ever. */
+    catchUntil = now + CATCH_QUIET;
+    catchCap = now + CATCH_MAX;
+
+    // That same fling is still firing wheel events; hold them off so
+    // arriving at the deck doesn't also deal the second card.
+    holdGesture();
+
+    /* Arriving from outside the pin starts the deck at the end you came
+       in through. Picking it up again without having left resumes where
+       it was: anything that briefly knocks the page loose mid-deck used
+       to come back as a snap to the first or last card, whichever half
+       of the pin the reader happened to be standing in. */
+    if (wasOutside) {
+      wasOutside = false;
+      jumpToCard(fromTop ? 0 : n - 1);
+    }
+
+    // Resuming mid-deck skips the deal above, so the parking it would
+    // have done has to happen here either way.
+    parkForExit();
+  };
+
+  /* Leaving is only the letting go. The page is already sitting on the
+     boundary being crossed — parkForExit put it there when the end card
+     landed — so the gesture that triggered this runs on into the
+     document under its own steam, with nothing added to it. */
+  var release = function () {
+    active = false;
+    armed = false;
+    gestureLive = false;
+  };
+
+  var syncActive = function () {
+    var g = geom();
+    var y = window.scrollY;
+
+    if (active) {
+      if (g.run <= 0) { active = false; return; }
+
+      // Skipped under a modal: that parks the body itself and takes
+      // scrollY to zero on the way.
+      if (document.body.classList.contains('is-locked')) return;
+
+      lockY = clamp(lockY, g.pinAt, g.pinAt + g.run);
+      if (Math.abs(y - lockY) <= 1) return;
+
+      /* Something is moving the page. While the entry fling's momentum
+         is still arriving it goes back — and this is checked before
+         whether the page has left the pin at all, because a single
+         frame of a long fling clears the whole runway, which is how
+         the deck used to be carried past wholesale. */
+      var now = Date.now();
+      if (hasMomentum && now < catchUntil) {
+        jumpTo(lockY);
+        catchUntil = Math.min(now + CATCH_QUIET, catchCap);
+        return;
+      }
+
+      // Past the ends of the pin the page has genuinely got away — an
+      // anchor, a scrollbar drag, find-in-page. The deck lets go rather
+      // than dragging it back, so nothing can end up trapped here.
+      if (y < g.pinAt || y > g.pinAt + g.run) {
+        active = false;
+        armed = true;
+        wasOutside = true;
+        return;
+      }
+
+      /* Still within the pin, so the stage hasn't moved on screen — the
+         scroll shifted underneath a sticky element and nothing the
+         reader can see is any different. Taking it as the new resting
+         place absorbs a reflow or a stray frame of scroll silently,
+         where letting go would drop the deck and deal a fresh card on
+         the way back in. */
+      lockY = y;
+      return;
+    }
+
+    if (g.run <= 0 || y < g.pinAt || y > g.pinAt + g.run) {
+      armed = true;
+      wasOutside = true;
+      return;
+    }
+
+    // A release parks the scroll on a boundary, which is still inside
+    // the pin. The slack keeps that from re-arming the deck before the
+    // user has moved away from it.
+    if (!armed) {
+      if (y > g.pinAt + EDGE && y < g.pinAt + g.run - EDGE) armed = true;
+      else return;
+    }
+
+    activate(y - g.pinAt < g.run / 2);
+  };
+
+  /* ---------- Input ---------- */
+
+  var onWheel = function (e) {
+    if (!active || e.ctrlKey) return; // ctrl+wheel is a zoom, not a scroll
+
+    var d = e.deltaY;
+    if (e.deltaMode === 1) d *= 16;                      // lines
+    else if (e.deltaMode === 2) d *= window.innerHeight; // pages
+    if (!d) return;
+
+    // Every event, however small, keeps the gesture open — that tail is
+    // what a momentum flick is made of.
+    keepGesture();
+
+    if (gestureLive || Math.abs(d) < WHEEL_MIN) { e.preventDefault(); return; }
+
+    var dir = d > 0 ? 1 : -1;
+
+    // At the far end this event goes unhandled, so the page scrolls on
+    // it rather than the user having to push twice to get out.
+    if (atEnd(dir)) { release(); return; }
+
+    gestureLive = true;
+    e.preventDefault();
+    push(dir);
+  };
+
+  var touchY = 0;
+  var touchDir = 0;
+  var touchUsed = false;
+  var touching = false;
+
+  var onTouchStart = function (e) {
+    if (e.touches.length !== 1) { touching = false; return; }
+
+    touchY = e.touches[0].clientY;
+    touchDir = 0;
+    touching = true;
+
+    /* Tracked even when the deck isn't holding the page yet, so a drag
+       that scrolls into the pin is already in hand when it does. That
+       sequence belongs to the scroll that brought the user here
+       though, not to the deck: counting it spent means it can still
+       freeze the page and still leave through either end, but it
+       can't deal a card on arrival. */
+    touchUsed = !active;
+  };
+
+  var onTouchMove = function (e) {
+    if (!active || !touching || !e.touches.length) return;
+
+    var d = touchY - e.touches[0].clientY; // finger up = forward
+
+    /* The direction is settled in the first few pixels, before the
+       browser has committed to scrolling. A swipe that leaves the deck
+       has to go unhandled from its very first move: cancel any part of
+       a touch sequence and the page will not scroll on the rest of it. */
+    if (!touchDir) {
+      if (Math.abs(d) < 3) return;
+      touchDir = d > 0 ? 1 : -1;
+      if (atEnd(touchDir)) { touching = false; release(); return; }
+    }
+
+    e.preventDefault();
+    if (touchUsed || Math.abs(d) < SWIPE_MIN) return;
+
+    // One swipe, one card — the rest of this sequence is swallowed.
+    touchUsed = true;
+    push(touchDir);
+  };
+
+  var onTouchEnd = function () { touching = false; };
+
+  var KEY_DIR = {
+    ArrowDown: 1, PageDown: 1, ArrowRight: 1,
+    ArrowUp: -1, PageUp: -1, ArrowLeft: -1
+  };
+
+  var onKeyDown = function (e) {
+    if (!active || document.body.classList.contains('is-locked')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.nodeName))) return;
+
+    var dir = KEY_DIR[e.key];
+    if (!dir && (e.key === ' ' || e.key === 'Spacebar')) dir = e.shiftKey ? -1 : 1;
+
+    // Home, End, Tab and everything else stay with the browser, so the
+    // deck can always be left without knowing the trick.
+    if (!dir) return;
+
+    if (atEnd(dir)) { release(); return; }
+    e.preventDefault();
+    push(dir);
   };
 
   if (live) {
-    var queued = false;
+    var framed = false;
     var onScroll = function () {
-      if (queued) return;
-      queued = true;
+      if (framed) return;
+      framed = true;
       requestAnimationFrame(function () {
-        queued = false;
-        render();
+        framed = false;
+        syncActive();
       });
     };
 
     var remeasure = function () {
       readMetrics();
-      render(true);
+      paint();
+      syncActive();
     };
 
     buildPips();
-    remeasure();
+    readMetrics();
+    step = 0;
+    paint();
 
     // Flush that opening state, then let the transitions in — see the
     // `is-ready` note in the stylesheet.
     void deck.offsetWidth;
     deck.classList.add('is-ready');
+    moveMs = readMoveMs();
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', remeasure);
+
+    /* The wheel and touch handlers cancel their events, so they can't
+       be passive. Both hang off the deck rather than the window: the
+       lightbox and the intro sit above it, and input meant for those
+       must not reach the machine. */
+    deck.addEventListener('wheel', onWheel, { passive: false });
+    deck.addEventListener('touchstart', onTouchStart, { passive: true });
+    deck.addEventListener('touchmove', onTouchMove, { passive: false });
+    deck.addEventListener('touchend', onTouchEnd, { passive: true });
+    deck.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    document.addEventListener('keydown', onKeyDown);
 
     // Crossing the breakpoint swaps the row for the single card, which
     // needs the card resized and a repaint on the other axis.
@@ -537,19 +986,22 @@
     else if (singleQuery.addListener) singleQuery.addListener(remeasure);
 
     // Keyboard users can't scroll a card onto the stage, so tabbing to
-    // one moves the page into the middle of that card's band.
+    // one hands the deck over and puts that card up. From there the
+    // arrow keys walk it, one card per press, like every other input.
     cards.forEach(function (card, i) {
       card.addEventListener('focus', function () {
         if (!card.matches(':focus-visible')) return;
 
-        var stickyTop = parseFloat(getComputedStyle(deckSticky).top) || 0;
-        var totalRun = deck.offsetHeight - deckSticky.offsetHeight - stickyTop;
-        if (totalRun <= 0) return;
+        var g = geom();
+        if (g.run <= 0) return;
 
-        // Where the deck starts pinning, in document coordinates.
-        var pinAt = deck.getBoundingClientRect().top + window.scrollY - stickyTop;
-        var target = pinAt + ((i + 0.5) / n) * totalRun;
-        if (Math.abs(window.scrollY - target) > 8) window.scrollTo({ top: target });
+        if (!active) {
+          jumpTo(g.pinAt + g.run / 2);
+          lockY = window.scrollY;
+          armed = true;
+          active = true;
+        }
+        jumpToCard(i);
       });
     });
   }

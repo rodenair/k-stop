@@ -690,8 +690,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 }
 
 /* ─────────────── Step deck ───────────────
-   Scroll deals six poster cards, one per band of the pin: a flat
-   horizontal row on wide screens, one card at a time on phones.
+   Six poster cards dealt one per gesture while the pin holds the
+   stage: a flat horizontal row on wide screens, one card at a time
+   on phones.
    The base styles below are the no-JS / reduced-motion fallback:
    a plain grid where every step is readable at once. The
    `is-live` class (added by script.js) switches on the pin.
@@ -765,6 +766,12 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 /* ---- Live mode: pinned stage + dealt row ---- */
 
+/* The run is what gives the sticky stage something to stay pinned
+   against; nothing is read from a position within it any more, and
+   script.js parks the page at whichever end the reader will leave
+   through, so it is never actually scrolled along. Its length only
+   has to be enough that a fast flick can't clear the whole thing
+   between two frames and miss the deck entirely. */
 .deck.is-live{
   --run:420vh;
   height:calc(100vh + var(--run));
@@ -803,9 +810,10 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   z-index:calc(var(--i) + 1);
   will-change:transform,opacity;
   box-shadow:0 22px 45px -18px rgba(0,0,0,.85);
-  /* Scroll deals in whole cards, so script.js only ever writes the
-     landed or the waiting position — this carries the move between
-     them. Nothing here runs under reduced motion: that never gets
+  /* Cards are dealt whole, so script.js only ever writes the landed or
+     the waiting position — this carries the move between them, and its
+     duration is read back by the script to decide how long input stays
+     locked. Nothing here runs under reduced motion: that never gets
      `is-live` in the first place. */
   transition:transform .5s cubic-bezier(.22,.61,.36,1), opacity .3s ease;
 }
