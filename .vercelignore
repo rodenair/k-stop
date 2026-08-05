@@ -12,6 +12,8 @@ public/images/blog/
 public/images/*.jpg
 public/images/*.png
 public/images/products/*.png
+public/images/Menu/
+public/images/*.zip
 
 # ...except the two PNGs the page does reference.
 !public/images/favicon-32.png

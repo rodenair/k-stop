@@ -1010,7 +1010,11 @@
 
   var lb = document.getElementById('lightbox');
 
-  if (lb && cards.length) {
+  // Shop posters open in the same lightbox as the deck cards. They carry
+  // no step count, so the counter line is dropped for them.
+  var posters = Array.prototype.slice.call(document.querySelectorAll('[data-lb]'));
+
+  if (lb && (cards.length || posters.length)) {
     var lbImg = document.getElementById('lbImg');
     var lbCount = document.getElementById('lbCount');
     var lbTitle = document.getElementById('lbTitle');
@@ -1020,9 +1024,11 @@
 
     var fill = function (card) {
       var img = card.querySelector('img');
+      var count = card.dataset.count;
       lbImg.src = img.currentSrc || img.src;
-      lbImg.alt = card.dataset.alt || '';
-      lbCount.innerHTML = card.dataset.count.replace(/ of /, ' <span>of ') + '</span>';
+      lbImg.alt = card.dataset.alt || img.alt || '';
+      lbCount.innerHTML = count ? count.replace(/ of /, ' <span>of ') + '</span>' : '';
+      lbCount.style.display = count ? '' : 'none';
       lbTitle.textContent = card.dataset.title;
       lbDesc.textContent = card.dataset.desc;
     };
@@ -1095,8 +1101,16 @@
       vt.finished.catch(function () {}).then(restore);
     };
 
-    cards.forEach(function (card) {
+    cards.concat(posters).forEach(function (card) {
       card.addEventListener('click', function () { open(card); });
+    });
+
+    // Deck cards are real buttons; the posters are figures given a
+    // button role, so they need the keys wired up by hand.
+    posters.forEach(function (fig) {
+      fig.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig); }
+      });
     });
 
     lb.addEventListener('click', function (e) {
@@ -1115,7 +1129,7 @@
   if (reduced || !('IntersectionObserver' in window)) return;
 
   var targets = document.querySelectorAll(
-    '.head, .card, .notice, .bento__item, .pick, .g, .visit__main, .visit__info, .foot-note'
+    '.head, .card, .notice, .bento__item, .poster, .pick, .g, .visit__main, .visit__info, .foot-note'
   );
 
   Array.prototype.forEach.call(targets, function (el) {

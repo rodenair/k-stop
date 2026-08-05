@@ -101,24 +101,80 @@
   "hasMenu": {
     "@type": "Menu",
     "name": "K-Stop Food to Go",
-    "hasMenuSection": {
-      "@type": "MenuSection",
-      "name": "Bento boxes",
-      "hasMenuItem": [
-        {
-          "@type": "MenuItem",
-          "name": "Jeyuk Bokkeum Bento",
-          "description": "Spicy stir-fried pork with steamed rice, japchae, kimchi and a side sauce.",
-          "offers": { "@type": "Offer", "price": "149", "priceCurrency": "PHP" }
-        },
-        {
-          "@type": "MenuItem",
-          "name": "Seupaem Bento",
-          "description": "Glazed spam cubes, rolled egg, japchae and steamed rice.",
-          "offers": { "@type": "Offer", "price": "139", "priceCurrency": "PHP" }
-        }
-      ]
-    }
+    "hasMenuSection": [
+      {
+        "@type": "MenuSection",
+        "name": "Bento boxes",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Jeyuk Bokkeum Bento",
+            "description": "Spicy stir-fried pork with steamed rice, japchae, kimchi and a side sauce.",
+            "offers": { "@type": "Offer", "price": "149", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Seupaem Bento",
+            "description": "Glazed spam cubes, rolled egg, japchae and steamed rice.",
+            "offers": { "@type": "Offer", "price": "139", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Eomuk & Bulgogi Bento",
+            "description": "Beef bulgogi and stir-fried fish cake with steamed rice, kimchi and a side sauce.",
+            "offers": { "@type": "Offer", "price": "159", "priceCurrency": "PHP" }
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Bites, sides & sweets",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Kimchi Fried Rice",
+            "description": "Kimchi fried rice with corn and ham, topped with sliced rolled egg.",
+            "offers": { "@type": "Offer", "price": "49", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Samgak Kimbap",
+            "description": "Triangle rice ball wrapped in seaweed. Spam or tuna.",
+            "offers": { "@type": "Offer", "price": "40", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Seupaem Museubi",
+            "description": "Glazed spam over pressed rice, banded with seaweed and sesame.",
+            "offers": { "@type": "Offer", "price": "55", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Kimbap Bites",
+            "description": "Seaweed rice rolls sliced into rounds, packed with vegetables and egg.",
+            "offers": { "@type": "Offer", "price": "75", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Japchae in a Tub",
+            "description": "Sweet potato glass noodles with beef, mushrooms and peppers.",
+            "offers": { "@type": "Offer", "price": "110", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "No-Bake Blueberry Cheesecake",
+            "description": "No-bake blueberry cheesecake layered in a cup.",
+            "offers": { "@type": "Offer", "price": "89", "priceCurrency": "PHP" }
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Mango & Strawberry Shortcake",
+            "description": "Layered shortcake in a cup with mango or strawberry.",
+            "offers": { "@type": "Offer", "price": "120", "priceCurrency": "PHP" }
+          }
+        ]
+      }
+    ]
   }
 }
 </script>
@@ -412,10 +468,11 @@
     <div class="wrap">
       <header class="head">
         <p class="kicker">Food to go</p>
-        <h2>Bento boxes</h2>
-        <p class="sub">Packed fresh with rice, japchae, kimchi and sides.</p>
+        <h2>What's on the menu</h2>
+        <p class="sub">Bentos, rice bowls, kimbap and sweets — cooked in-house and packed fresh for takeaway.</p>
       </header>
 
+      <h3 class="menu-group">Bento boxes</h3>
       <div class="bento">
         <article class="bento__item">
           <div class="bento__img">
@@ -438,6 +495,122 @@
             <p class="price">₱139</p>
           </div>
         </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-eomuk-bulgogi-bento.webp" alt="Eomuk and bulgogi bento box from K-Stop with beef bulgogi, stir-fried fish cake, steamed rice and kimchi" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Eomuk &amp; Bulgogi Bento</h3>
+            <p>Beef bulgogi and stir-fried fish cake with steamed rice, kimchi and a side sauce.</p>
+            <p class="price">₱159</p>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="menu-group">Bites, sides &amp; sweets</h3>
+      <div class="bento">
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-kimchi-fried-rice.webp" alt="Kimchi fried rice from K-Stop topped with sliced rolled egg" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Kimchi Fried Rice</h3>
+            <p>Kimchi fried rice with corn and ham, topped with sliced rolled egg.</p>
+            <p class="price">₱49</p>
+          </div>
+        </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-samgak-kimbap.webp" alt="Samgak kimbap rice triangles from K-Stop wrapped in printed sleeves, spam and tuna flavours" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Samgak Kimbap</h3>
+            <p>Triangle rice ball wrapped in seaweed. Spam or tuna.</p>
+            <p class="price">₱40</p>
+          </div>
+        </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-seupaem-museubi.webp" alt="Seupaem museubi from K-Stop, glazed spam over pressed rice banded with seaweed and sesame seeds" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Seupaem Museubi</h3>
+            <p>Glazed spam over pressed rice, banded with seaweed and sesame.</p>
+            <p class="price">₱55</p>
+          </div>
+        </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-kimbap-bites.webp" alt="Kimbap bites from K-Stop, seaweed rice rolls sliced into rounds with vegetables and egg" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Kimbap Bites</h3>
+            <p>Seaweed rice rolls sliced into rounds, packed with vegetables and egg.</p>
+            <p class="price">₱75</p>
+          </div>
+        </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-japchae-tub.webp" alt="Tub of japchae from K-Stop with glass noodles, beef, mushrooms, peppers and sesame seeds" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Japchae in a Tub</h3>
+            <p>Sweet potato glass noodles with beef, mushrooms and peppers.</p>
+            <p class="price">₱110</p>
+          </div>
+        </article>
+
+        <article class="bento__item">
+          <div class="bento__img">
+            <img src="public/images/products/image-sweets.webp" alt="Cups of no-bake blueberry cheesecake and mango and strawberry shortcake from K-Stop" width="720" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="bento__body">
+            <h3>Cakes in a Cup</h3>
+            <p>No-bake blueberry cheesecake ₱89, or mango and strawberry shortcake ₱120.</p>
+            <p class="price">₱89 – ₱120</p>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="menu-group">Off the wall</h3>
+      <p class="menu-group__sub">The posters up in the shop — tap any one to read it full size.</p>
+      <div class="posters">
+        <figure class="poster" tabindex="0" role="button"
+                data-lb
+                data-title="DIY Ramyeon"
+                data-desc="Pick your ramyeon, add your toppings, cook it your way, enjoy your meal.">
+          <img src="public/images/posters/poster-diy-ramyeon.webp" alt="K-Stop DIY Ramyeon poster: a pot with a Shin Ramyun pack, seaweed snacks, chopsticks and a drink" width="900" height="1200" loading="lazy" decoding="async">
+          <figcaption>DIY Ramyeon</figcaption>
+        </figure>
+
+        <figure class="poster" tabindex="0" role="button"
+                data-lb
+                data-title="DIY Hotpot"
+                data-desc="Choose your ingredients, cook it your way, enjoy your meal — only at K-Stop.">
+          <img src="public/images/posters/poster-diy-hotpot.webp" alt="K-Stop DIY Hotpot poster: a split hotpot on an induction plate with cabbage, corn, fish cake and glass noodles" width="900" height="1200" loading="lazy" decoding="async">
+          <figcaption>DIY Hotpot</figcaption>
+        </figure>
+
+        <figure class="poster" tabindex="0" role="button"
+                data-lb
+                data-title="DIY Drinks"
+                data-desc="Mix it, chill it, love it. Peach ade, lemon ade, iced caramel macchiato and more.">
+          <img src="public/images/posters/poster-diy-drinks.webp" alt="K-Stop DIY Drinks poster: Korean drink pouches, a Sprite bottle and a cup of ice on a wooden table" width="900" height="1200" loading="lazy" decoding="async">
+          <figcaption>DIY Drinks</figcaption>
+        </figure>
+
+        <figure class="poster" tabindex="0" role="button"
+                data-lb
+                data-title="Snacks"
+                data-desc="Good bites, good vibes. Tteokbokki cups, ice bars, coffee sticks and Korean snacks.">
+          <img src="public/images/posters/poster-snacks.webp" alt="K-Stop Snacks poster: a tray of Korean snacks and drinks including ramyeon, rice balls and peach iced tea" width="900" height="1200" loading="lazy" decoding="async">
+          <figcaption>Snacks</figcaption>
+        </figure>
       </div>
 
       <div class="picks">
@@ -589,7 +762,7 @@
         <h2><span lang="ko">어서오세요!</span> Welcome.</h2>
         <p class="sub">Find us at CRES Commercial 2, right on Camacho Street.</p>
 
-        <a class="btn btn--lg" href="https://www.google.com/maps/search/?api=1&query=CRES+Commercial+2+Camacho+St+San+Jose+Balanga+City+Bataan" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn btn--lg" href="https://maps.app.goo.gl/3YqeAL5nS18oT7h2A" target="_blank" rel="noopener">Get directions</a>
         <a class="btn btn--ghost btn--lg" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Facebook page</a>
       </div>
 

@@ -996,6 +996,16 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 /* ─────────────── Bento / menu ─────────────── */
 
+/* Sub-heading inside a section that already owns the <h2>. */
+.menu-group{
+  font-family:var(--body);font-weight:700;
+  font-size:.78rem;text-transform:uppercase;letter-spacing:.16em;
+  color:var(--red);
+  padding-bottom:.85rem;margin-bottom:1.75rem;
+  border-bottom:2px solid var(--line);
+}
+.menu-group__sub{margin:-1.25rem 0 1.75rem;font-size:.95rem;color:var(--muted)}
+
 .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-bottom:4rem}
 
 .bento__item{
@@ -1032,6 +1042,38 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 }
 .pick li:last-child{border-bottom:0}
 .pick li span{color:var(--muted);font-size:.84rem}
+
+/* Shop posters. Every file is 3:4, so cover never actually crops —
+   the ratio is set so the grid stays even while they lazy-load. */
+/* Fixed track counts rather than auto-fit: there are exactly four
+   posters, and auto-fit leaves an orphan on the middle widths. */
+.posters{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1rem;
+  margin-bottom:4rem;
+}
+@media (max-width:680px){
+  .posters{grid-template-columns:repeat(2,1fr)}
+}
+.poster{
+  position:relative;margin:0;overflow:hidden;
+  border-radius:var(--r);
+  background:var(--ink-2);
+  aspect-ratio:3/4;
+  cursor:zoom-in;
+  transition:transform .22s ease, box-shadow .22s ease;
+}
+.poster:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.poster:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.poster img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.poster:hover img{transform:scale(1.04)}
+.poster figcaption{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:2.5rem 1.25rem 1rem;
+  font-size:.82rem;font-weight:600;letter-spacing:.04em;color:#fff;
+  background:linear-gradient(to top,rgba(13,11,10,.85),transparent);
+}
 
 .foot-note{margin:3rem 0 0;font-size:.9rem;color:var(--muted);font-style:italic}
 

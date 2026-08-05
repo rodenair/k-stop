@@ -14,3 +14,8 @@ sample-scroll-video-animation.html
 image-free.png
 public/images/blog/
 public/images/*.jpg
+
+# Menu poster masters (1080px JPGs and 2MB PNGs) as exported from the
+# Facebook page. Optimised copies live in products/ and posters/.
+public/images/Menu/
+public/images/*.zip
