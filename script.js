@@ -136,6 +136,16 @@
     });
   }
 
+  /* ---------- Hero entrance ----------
+     The hero fades in on .hero-ready. It waits for the intro cover
+     to clear rather than running on load, or a first-time visitor
+     would spend the whole entrance staring at a full-screen video
+     and arrive at a hero that had already finished animating. */
+
+  var revealHero = function () {
+    document.documentElement.classList.add('hero-ready');
+  };
+
   /* ---------- Intro ----------
      Plays the ramyeon build once per session then reveals the page.
      Every exit path is covered: it ends, the user skips, the user
@@ -153,6 +163,7 @@
       if (intro.classList.contains('is-done')) return;
       intro.classList.add('is-done');
       unlockScroll();
+      revealHero();
       try { sessionStorage.setItem('kstop-intro', '1'); } catch (e) {}
       if (introVideo) { try { introVideo.pause(); } catch (e) {} }
       // Drop it from the DOM once the fade finishes.
@@ -167,6 +178,7 @@
     if (seen || reduced) {
       // Never runs for a returning visitor or a reduced-motion user.
       intro.parentNode.removeChild(intro);
+      revealHero();
     } else {
       // Top first, then lock, so the intro releases to the top of the
       // page rather than to wherever a reload restored us.
@@ -194,6 +206,9 @@
       // Backstop: whatever happens, the page is usable by 6s.
       setTimeout(dismissIntro, 6000);
     }
+  } else {
+    // No cover in the markup at all — nothing to wait for.
+    revealHero();
   }
 
   /* ---------- Mobile nav ---------- */

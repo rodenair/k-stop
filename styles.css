@@ -10,6 +10,11 @@
   --ink-3:#2a211f;
   --red:#e0231f;
   --red-dark:#b0140f;
+  /* Hero and nav only — the signage red, held one notch cleaner than
+     the site red so the black hero reads as a single flat surface. */
+  --noir:#0a0a0a;
+  --k-red:#e21b1b;
+  --k-red-dark:#b81212;
   --amber:#f0a52a;
   --cream:#f6efe2;
   --cream-2:#efe4d2;
@@ -113,15 +118,15 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 /* ─────────────── Nav ─────────────── */
 
+/* Nothing behind the bar over the hero — it sits on flat black, so
+   it starts invisible and turns solid (not frosted) past the fold. */
 .nav{
   position:sticky;top:0;z-index:100;
-  background:rgba(13,11,10,.72);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  background:transparent;
   border-bottom:1px solid transparent;
-  transition:background .25s ease, border-color .25s ease;
+  transition:background .3s ease, border-color .3s ease;
 }
-.nav.is-stuck{background:rgba(13,11,10,.95);border-bottom-color:var(--line-light)}
+.nav.is-stuck{background:var(--noir);border-bottom-color:var(--line-light)}
 
 .nav__inner{display:flex;align-items:center;gap:1.5rem;min-height:76px}
 
@@ -137,15 +142,18 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
-.nav__links{display:flex;gap:1.75rem}
+.nav__links{display:flex;gap:2rem}
 .nav__links a{
-  color:var(--cream);text-decoration:none;font-size:.9rem;font-weight:500;
+  color:var(--cream);text-decoration:none;font-size:.88rem;font-weight:500;
   padding-bottom:2px;border-bottom:2px solid transparent;transition:border-color .2s ease,color .2s ease;
   /* Without this, a tight bar shrinks the flex items and breaks labels
-     mid-phrase ("How / it / works") rather than overflowing visibly. */
+     mid-phrase ("How / It / Works") rather than overflowing visibly. */
   white-space:nowrap;
 }
-.nav__links a:hover{border-bottom-color:var(--red);color:#fff}
+.nav__links a:hover{border-bottom-color:var(--k-red);color:#fff}
+
+.nav .btn--sm{--btn-bg:var(--k-red)}
+.nav .btn--sm:hover{background:var(--k-red-dark);border-color:var(--k-red-dark)}
 
 /* Only rendered inside the collapsed dropdown. */
 .nav__cta{display:none}
@@ -161,78 +169,181 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 .nav__toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
 .nav__toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
-/* ─────────────── Hero ─────────────── */
+/* ─────────────── Hero ───────────────
+   Flat matte black, two columns, no chrome: no card, no frosting,
+   no gradient wash. The headline carries the weight, the photo says
+   what the room is, and the cue at the foot points at the build
+   section — which is where the actual storytelling happens.
+   ──────────────────────────────────── */
 
 .hero{
+  --hero-dim:#8b8079;
   position:relative;
-  min-height:min(94vh,860px);
-  display:flex;flex-direction:column;justify-content:center;
-  padding:6rem 0 5.5rem;
-  margin-top:-76px;padding-top:calc(6rem + 76px);
-  background:var(--ink);
+  min-height:min(100vh,940px);
+  min-height:min(100svh,940px);
+  display:flex;flex-direction:column;
+  /* Slides under the transparent bar, then pads back past it. */
+  margin-top:calc(var(--nav-h) * -1);
+  padding:calc(clamp(2.5rem,5vw,4rem) + var(--nav-h)) 0 clamp(1.75rem,3vw,2.5rem);
+  background:var(--noir);
   color:var(--cream);
   overflow:hidden;
 }
+
+/* Storefront behind the hero, held down to texture rather than a
+   picture: 16% opacity, half the colour pulled out so it can't
+   compete with the red or with the neon plate, and enough blur that
+   the signage stops resolving into words behind the nav. What is
+   left is tonal structure — the black is no longer flat, and that
+   is the whole job. Heavier at the top and bottom so the bar and
+   the cue still sit on something even. */
 .hero__bg{position:absolute;inset:0}
-.hero__bg img{width:100%;height:100%;object-fit:cover;object-position:center 38%;opacity:.42}
+.hero__bg img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center 38%;
+  opacity:.70;
+  filter:grayscale(.55) blur(3px);
+  /* The blur samples past the edges and leaves a soft border. */
+  transform:scale(1.03);
+}
 .hero__bg::after{
   content:"";position:absolute;inset:0;
   background:
-    radial-gradient(120% 80% at 15% 40%, rgba(13,11,10,.92) 0%, rgba(13,11,10,.6) 45%, rgba(13,11,10,.25) 100%),
-    linear-gradient(to bottom, rgba(13,11,10,.85) 0%, rgba(13,11,10,.35) 35%, rgba(13,11,10,.95) 100%);
+    radial-gradient(120% 85% at 12% 45%, rgba(10,10,10,.9) 0%, rgba(10,10,10,.55) 50%, rgba(10,10,10,.2) 100%),
+    /* Held near-solid through the first 18% — that band is where the
+       storefront's own signage sits, and it was still resolving into
+       words right behind the wordmark in the bar. */
+    linear-gradient(to bottom, rgba(10,10,10,.98) 0%, rgba(10,10,10,.93) 18%, rgba(10,10,10,.45) 50%, rgba(10,10,10,.98) 100%);
 }
 
-.hero__inner{position:relative;z-index:1;max-width:660px}
-
-.eyebrow{
-  display:inline-flex;align-items:center;gap:.6rem;
-  margin:0 0 1.5rem;
-  font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;
-  color:var(--cream);
-  background:rgba(246,239,226,.08);
-  border:1px solid var(--line-light);
-  padding:.45rem 1rem;border-radius:999px;
+/* Weighted toward the copy: the headline is the widest thing on the
+   page and the photo reads fine as a narrow portrait plate. Both
+   columns share the body wrap so the hero lines up with the nav. */
+.hero__grid{
+  position:relative;z-index:1;
+  flex:1;
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.72fr);
+  align-items:center;
+  gap:clamp(2.5rem,6vw,5.5rem);
 }
-.dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(224,35,31,.25)}
 
+/* No max-width — the grid column is the measure. */
+.hero__copy{min-width:0}
+
+.hero__eyebrow{
+  margin:0 0 clamp(1.5rem,3vw,2.25rem);
+  font-size:.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.24em;
+  color:var(--muted-light);
+}
+/* Hangul doesn't take tracking the way the Latin does — it just
+   falls apart. Reset it and let the red carry the emphasis. */
+.hero__eyebrow span{
+  color:var(--k-red);
+  letter-spacing:.02em;
+  margin-right:.7em;
+}
+
+/* Ceiling set by the longer line: "Korean Ramyeon." in Archivo Black
+   at 4.15rem measures ~605px against a ~666px column, so it holds its
+   own break rather than wrapping to three ragged lines. Raising this
+   without widening the column splits the headline. */
 .hero h1{
-  font-size:clamp(3.1rem,9vw,6.4rem);
-  margin-bottom:1.5rem;
-  text-shadow:0 4px 40px rgba(0,0,0,.5);
+  font-size:clamp(2.85rem,5vw,4.15rem);
+  line-height:.95;
+  letter-spacing:-.035em;
+  margin:0 0 clamp(1.4rem,2.5vw,1.9rem);
 }
 .h1__display{display:block}
-.hero h1 em{color:var(--red);font-style:normal}
+.hero h1 em{color:var(--k-red);font-style:normal}
 
 .lede{
-  font-size:clamp(1.05rem,2vw,1.28rem);
-  line-height:1.6;
-  color:#e6ddd0;
-  margin:0 0 2.25rem;
-  max-width:34em;
+  font-size:clamp(1.02rem,1.35vw,1.16rem);
+  line-height:1.65;
+  color:var(--muted-light);
+  margin:0 0 clamp(2rem,3.5vw,2.75rem);
+  /* Three lines, no orphan. At 32ch it broke to four and left
+     "station." alone on the last one. */
+  max-width:46ch;
 }
 
-.hero__cta{display:flex;flex-wrap:wrap;gap:.85rem;margin-bottom:3rem}
+.hero__cta{display:flex;flex-wrap:wrap;gap:.85rem;margin:0}
+.hero .btn{--btn-bg:var(--k-red)}
+.hero .btn:hover{background:var(--k-red-dark);border-color:var(--k-red-dark)}
+.hero .btn--ghost{--btn-bg:transparent}
+.hero .btn--ghost:hover{background:currentColor;border-color:currentColor}
 
-.hero__facts{
-  list-style:none;margin:0;padding:1.5rem 0 0;
-  border-top:1px solid var(--line-light);
-  display:flex;flex-wrap:wrap;gap:.4rem 2.5rem;
-  font-size:.92rem;color:#d4c9bb;
-}
-.hero__facts strong{
-  display:block;font-family:var(--body);font-size:.68rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.16em;color:var(--muted-light);margin-bottom:.15rem;
-}
-.hero__facts a{text-decoration:none;border-bottom:1px solid rgba(212,201,187,.4)}
+/* The frame is the picture — no border, no radius, nothing floating
+   over it. 4:5 crops the 2:3 original to a magazine plate, and the
+   svh cap keeps the whole hero — cue included — on one screen: on a
+   short window the plate simply crops squarer rather than pushing
+   the scroll cue below the fold.
 
-.hero__tagline{
+   Every ratio used here is wider than the source's 2:3, so cover
+   always scales to the width and trims the height — the horizontal
+   half of object-position never does anything. 52% biases the trim
+   toward the ceiling so the neon sign and the row of cook stations
+   stay in frame however square the plate gets. */
+.hero__media{margin:0}
+.hero__media img{
+  width:100%;
+  aspect-ratio:4/5;
+  max-height:min(58svh,600px);
+  object-fit:cover;
+  object-position:center 52%;
+}
+.hero__media figcaption{
+  margin-top:1.1rem;
+  font-size:.66rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.18em;
+  color:var(--hero-dim);
+}
+
+.hero__scroll{
   position:relative;z-index:1;
-  margin:3.5rem 0 0;text-align:center;
-  font-family:var(--display);
-  font-size:clamp(.85rem,2vw,1.05rem);
-  letter-spacing:.28em;text-transform:uppercase;
-  color:var(--amber);
+  align-self:center;
+  display:inline-flex;align-items:center;gap:.8rem;
+  margin-top:clamp(2.25rem,4.5vw,3.5rem);
+  text-decoration:none;
+  font-size:.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.22em;
+  color:var(--hero-dim);
+  transition:color .25s ease;
 }
+.hero__scroll:hover{color:var(--cream)}
+.hero__arrow{
+  font-size:.95rem;letter-spacing:0;
+  animation:hero-bob 2.6s ease-in-out infinite;
+}
+@keyframes hero-bob{
+  0%,100%{transform:translateY(-2px)}
+  50%{transform:translateY(3px)}
+}
+
+/* ---- Hero entrance ----
+   Held back until the intro cover clears, so a first-time visitor
+   doesn't spend it behind a full-screen video. script.js puts
+   .hero-ready on <html>; without JS the .js gate never applies and
+   everything is simply visible. */
+.js .hero__copy > *,
+.js .hero__media,
+.js .hero__scroll{opacity:0}
+.js .hero__copy > *{transform:translateY(20px)}
+.js .hero__media{transform:scale(1.045)}
+
+.hero-ready .hero__copy > *,
+.hero-ready .hero__media,
+.hero-ready .hero__scroll{
+  opacity:1;transform:none;
+  transition:opacity .9s ease, transform 1.1s cubic-bezier(.22,.61,.36,1);
+}
+.hero-ready .hero__media{transition-delay:.08s}
+.hero-ready .hero__eyebrow{transition-delay:.05s}
+.hero-ready .hero h1{transition-delay:.14s}
+.hero-ready .hero .lede{transition-delay:.26s}
+.hero-ready .hero__cta{transition-delay:.38s}
+.hero-ready .hero__scroll{transition-delay:.6s}
 
 /* ─────────────── Sections ─────────────── */
 
@@ -738,7 +849,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
    the unpinned short-screen fallback below, where all six cards are
    on screen at once and there is no "current" step. */
 .deck__pips{display:none}
-@media (max-width:780px) and (min-height:521px){
+/* @media (max-width:780px) and (min-height:521px){
   .deck.is-live .deck__pips{
     display:flex;
     justify-content:center;
@@ -746,7 +857,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
     margin:0;padding:0;
     list-style:none;
   }
-}
+} */
 .deck__pips li{
   width:26px;height:26px;
   display:grid;place-items:center;
@@ -1017,15 +1128,13 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .lightbox__close{top:0;right:0}
 }
 
-/* Measured natural width of the full row — brand (297) + six links
-   (488) + CTA (119) + gaps — is 951px, so it needs a 991px viewport.
-   Collapsing at 780px left a band where flexbox silently crushed the
-   items instead: at 810px (iPad portrait) "How it works" stacked onto
-   three lines and the brand tagline wrapped inside the 76px bar.
-   plus the 15px reserved scrollbar gutter, so ~1006px in practice.
-   Collapsing at 1020px clears every phone and portrait tablet with
-   slack to spare, and still leaves the full bar on iPad landscape. */
-@media (max-width:1020px){
+/* The row is brand (297) + four links (~232 + 96 of gaps) + CTA (152)
+   + two 24px gaps ≈ 825px, so with the 40px wrap gutter and the 15px
+   reserved scrollbar it wants ~880px. Collapsing at 940px keeps a
+   margin against font fallbacks without crushing the items — the
+   band where flexbox silently breaks labels mid-phrase is the thing
+   to stay clear of, not the exact measurement. */
+@media (max-width:940px){
   .nav__toggle{display:flex}
   .nav__inner{gap:.75rem}
   .nav .btn--sm{display:none}
@@ -1033,7 +1142,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .nav__links{
     position:absolute;top:100%;left:0;right:0;
     flex-direction:column;gap:0;
-    background:rgba(13,11,10,.98);
+    background:var(--noir);
     border-bottom:1px solid var(--line-light);
     padding:.5rem 1.25rem 1.25rem;
     display:none;
@@ -1046,14 +1155,14 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .nav__cta{
     display:block;
     margin-top:1rem;
-    background:var(--red);
+    background:var(--k-red);
     text-align:center;
     font-weight:700;
     border-radius:999px;
     padding:.85rem 1.25rem !important;
     border-bottom:0 !important;
   }
-  .nav__cta:hover{background:var(--red-dark);color:#fff}
+  .nav__cta:hover{background:var(--k-red-dark);color:#fff}
 }
 
 /* Below this the logo, wordmark and hamburger have the bar to
@@ -1065,34 +1174,47 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 /* ---- Hero on small and short screens ---- */
 
-/* The facts row wraps on its own; forcing a column only helps once
-   a single fact no longer fits beside another. Above this, letting
-   it wrap keeps landscape phones from spending 180px of scarce
-   height on three stacked rows. */
-@media (max-width:560px){
-  .hero__facts{flex-direction:column;gap:1rem}
+/* Two columns stop paying below this: at 6.4vw the headline is under
+   55px and the photo column is too narrow to read as a room. Copy
+   first, then the photo — the claim is what has to land, and the
+   picture is a full screen-width plate right under it. */
+@media (max-width:860px){
+  .hero{min-height:0;padding-bottom:clamp(2rem,5vw,3rem)}
+
+  .hero__grid{
+    grid-template-columns:1fr;
+    align-items:start;
+    gap:clamp(2.5rem,7vw,3.5rem);
+  }
+  .hero__copy{max-width:32rem}
+  /* "Korean Ramyeon." is 9.1em wide in Archivo Black at this
+     tracking, so the size is pinned to whichever is smaller: 9.4% of
+     the viewport, or what the 32rem copy column can take. Anything
+     larger and the headline breaks into four lines and loses the
+     "Build Your Own / Korean Ramyeon." break it is written around. */
+  .hero h1{font-size:clamp(1.7rem,9vw,3.3rem)}
+  .lede{max-width:38ch}
+  .hero__media img{aspect-ratio:5/4}
+  .hero__media figcaption{margin-top:.85rem}
 }
 
-/* "Your rules." is 281px at the default 3.1rem, which is 1px wider
-   than the 280px content column on a 320px phone — so it split into
-   "Your / rules." Only this width is affected; 360px up is untouched. */
+/* Full-width buttons only once they'd otherwise sit alone on a row
+   anyway — above this they still pair. */
+@media (max-width:420px){
+  .hero__cta{gap:.7rem}
+  .hero__cta .btn{flex:1 1 100%}
+}
+
+/* The 9.4vw rule above already holds the headline together down to
+   320px; what stops fitting here is the tracked-out small caps. */
 @media (max-width:360px){
-  .hero h1{font-size:2.75rem}
-  /* Keeps the location pill on one line inside a 280px column. */
-  .eyebrow{letter-spacing:.08em;font-size:.62rem;padding:.4rem .8rem}
-}
-
-/* The tel: link is the primary action on a phone but renders as a
-   19px-tall inline link. Matched on width as well as pointer type so
-   it also applies to narrow windows and touch laptops. */
-@media (max-width:780px), (pointer:coarse){
-  .hero__facts a{display:inline-flex;align-items:center;min-height:44px}
+  .hero__eyebrow{letter-spacing:.16em;font-size:.64rem}
+  .hero__scroll{letter-spacing:.14em;gap:.6rem}
+  .hero__media figcaption{letter-spacing:.12em}
 }
 
 @media (max-width:780px){
   html{scroll-padding-top:76px}
-
-  .hero{min-height:auto;padding-bottom:4rem}
 
   /* Shorter pin on phones — 420vh of scroll is a lot of thumb. At
      300vh over six cards that's half a screen of scroll per card. */
@@ -1137,23 +1259,39 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .g--tall{grid-row:span 1}
 }
 
-/* Landscape phones: the hero ran 2.65x the viewport height, most of it
-   the 172px top padding meant for a tall screen. Must sit after the
-   780px block, which also sets .hero padding-bottom. */
+/* Landscape phones: almost no height to spend, and the top padding is
+   sized for a tall screen. Must sit after the 860px block, which is
+   what stacks the columns. Two columns are the right call here even
+   at 700px wide — side by side is the only way the photo and the
+   headline both fit above the fold. */
 @media (max-height:600px) and (orientation:landscape){
   .hero{
-    padding-top:calc(2.25rem + 76px);
-    padding-bottom:2.25rem;
+    min-height:0;
+    padding-top:calc(1.75rem + var(--nav-h));
+    padding-bottom:1.75rem;
   }
-  .hero h1{margin-bottom:1rem}
-  .lede{margin-bottom:1.5rem}
-  .hero__cta{margin-bottom:1.75rem}
-  .hero__facts{padding-top:1rem}
-  .hero__tagline{margin-top:1.75rem}
+  .hero__grid{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.7fr);
+    align-items:center;
+    gap:2rem;
+  }
+  /* Every block gives up a little so the cue still lands above the
+     fold on a 420px-tall screen — it is the whole point of the hero. */
+  .hero__eyebrow{margin-bottom:.9rem;font-size:.62rem}
+  .hero h1{font-size:clamp(2.1rem,5.5vw,3rem);margin-bottom:.9rem}
+  .lede{margin-bottom:1.2rem;font-size:1rem}
+  .hero__cta .btn--lg{padding:.7rem 1.4rem;font-size:.9rem}
+  /* Wide crop — a 4:5 plate would be taller than the whole viewport. */
+  .hero__media img{aspect-ratio:16/10}
+  .hero__media figcaption{display:none}
+  .hero__scroll{margin-top:1.1rem}
 }
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   .reveal{opacity:1;transform:none}
+  /* The blanket rule above only shortens it — an infinite loop at
+     0.01ms is worse than the animation it replaces. */
+  .hero__arrow{animation:none !important}
 }

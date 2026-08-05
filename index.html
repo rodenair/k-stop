@@ -43,14 +43,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The hero photo is the LCP element — fetch it at high priority. -->
-<link rel="preload" as="image" href="public/images/image-shop-front.webp" fetchpriority="high">
+<link rel="preload" as="image" href="public/images/image-shop4.webp" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="video" href="public/video/ramyeon.mp4" type="video/mp4">
 <link rel="stylesheet" href="styles.css">
 
 <!-- Set before first paint so returning visitors never see the intro
      flash. Inline on purpose — a deferred script would be too late. -->
-<script>try{if(sessionStorage.getItem('kstop-intro')==='1'){document.documentElement.classList.add('intro-seen');}}catch(e){}</script>
+<script>(function(d){d.documentElement.classList.add('js');try{if(sessionStorage.getItem('kstop-intro')==='1'){d.documentElement.classList.add('intro-seen');}}catch(e){}})(document);</script>
 
 <script type="application/ld+json">
 {
@@ -157,18 +157,16 @@
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Main">
-      <a href="#how">How it works</a>
+      <a href="#how">How It Works</a>
       <a href="#menu">Menu</a>
-      <a href="#store">The store</a>
       <a href="#gallery">Gallery</a>
-      <a href="#family">Customers</a>
       <a href="#visit">Visit</a>
       <!-- The header CTA is hidden once the bar collapses, so the
            dropdown carries its own copy. Only ever one is rendered. -->
-      <a class="nav__cta" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
+      <a class="nav__cta" href="#build">Build Your Bowl</a>
     </nav>
 
-    <a class="btn btn--sm" href="https://www.facebook.com/profile.php?id=61590482188708" target="_blank" rel="noopener">Message us</a>
+    <a class="btn btn--sm" href="#build">Build Your Bowl</a>
 
     <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -178,42 +176,57 @@
 
 <main id="main">
 
-  <!-- ───────────────────────── HERO ───────────────────────── -->
+  <!-- ───────────────────────── HERO ─────────────────────────
+       Two columns on matte black: the claim on the left, one frame
+       of the room on the right. Hours and phone live in #visit — the
+       hero's only job is to name the place and hand the reader to
+       the bowl build below, which is why the scroll cue points at it.
+       ───────────────────────────────────────────────────────── -->
   <section class="hero" id="top">
+    <!-- Storefront behind the whole hero, knocked back and scrimmed
+         so the copy stays legible on top of it. -->
     <div class="hero__bg">
-      <!-- Decorative here (the same photo is described in the gallery),
-           but it's the LCP element, so it loads eagerly at high priority. -->
       <img src="public/images/image-shop-front.webp" alt="" aria-hidden="true"
-           width="1050" height="1400" fetchpriority="high" decoding="async">
+           width="1050" height="1400" decoding="async">
     </div>
 
-    <div class="wrap hero__inner">
-      <p class="eyebrow"><span class="dot"></span> San Jose · Balanga City, Bataan</p>
+    <div class="wrap hero__grid">
 
-      <h1>
-        <span class="h1__display">Your bowl.<br><em>Your rules.</em></span>
-        <span class="sr-only">K-Stop — Korean Mart and DIY Ramyeon Nook in Balanga City, Bataan</span>
-      </h1>
+      <div class="hero__copy">
+        <p class="hero__eyebrow"><span lang="ko">라면</span> Balanga City, Bataan</p>
 
-      <p class="lede">
-        A Korean mart and a DIY Ramyeon Nook under one roof. Grab a pack off the wall,
-        pile on the toppings, and cook it yourself at your own station.
-      </p>
+        <h1>
+          <span class="h1__display">Build Your Own<br><em>Korean Ramyeon.</em></span>
+          <span class="sr-only">K-Stop — Korean Mart and DIY Ramyeon Nook in Balanga City, Bataan</span>
+        </h1>
 
-      <div class="hero__cta">
-        <a class="btn btn--lg" href="#how">See how it works</a>
-        <a class="btn btn--ghost btn--lg" href="#visit">Find the store</a>
+        <p class="lede">
+          The first DIY Ramyeon Nook in Bataan. Choose your noodles, add your toppings,
+          and cook everything fresh at your own station.
+        </p>
+
+        <div class="hero__cta">
+          <a class="btn btn--lg" href="#build">Build Your Bowl</a>
+          <a class="btn btn--ghost btn--lg" href="#visit">Visit K-STOP</a>
+        </div>
       </div>
 
-      <ul class="hero__facts">
-        <li><strong>Mon–Sat</strong> 10:00 AM – 9:00 PM</li>
-        <li><strong>Sunday</strong> 2:00 PM – 9:00 PM</li>
-        <li><strong>Call</strong> <a href="tel:+639175280162">0917 528 0162</a></li>
-      </ul>
+      <!-- The LCP element, so it loads eagerly at high priority.
+           The neon sign plus the row of cook stations is the one
+           frame that answers "what is this place" on sight. -->
+      <figure class="hero__media">
+        <img src="public/images/image-shop4.webp"
+             alt="The neon Ramyeon Nook sign glowing above K-Stop's row of induction cooking stations"
+             width="667" height="1000" fetchpriority="high" decoding="async">
+        <figcaption>The Ramyeon Nook · Camacho St.</figcaption>
+      </figure>
+
     </div>
 
-    <p class="hero__tagline">Good food, good mood</p>
-    
+    <a class="hero__scroll" href="#build">
+      <span class="hero__arrow" aria-hidden="true">↓</span>
+      Watch your bowl come together
+    </a>
   </section>
 
   <!-- ───────────────────────── BUILD (scroll-scrubbed video) ───────────────────────── -->
