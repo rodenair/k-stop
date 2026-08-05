@@ -19,3 +19,9 @@ public/images/*.jpg
 # Facebook page. Optimised copies live in products/ and posters/.
 public/images/Menu/
 public/images/*.zip
+
+# Camera master for the shop tour: 59MB, 1080x1920, and the "Opening
+# Soon" end card still on it. shop-tour.mp4 beside it is the 8.7MB
+# 720x1280 encode the page actually plays. Keep the master locally for
+# re-encodes; there is no reason for it to sit in a public repo.
+public/video/*-master.mp4

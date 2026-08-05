@@ -270,10 +270,26 @@
       <!-- The LCP element, so it loads eagerly at high priority.
            The neon sign plus the row of cook stations is the one
            frame that answers "what is this place" on sight. -->
+      <!-- Doubles as the way into the shop tour. The still stays an
+           <img>, so the LCP element and the aspect ratios below still
+           behave exactly as they did — the video itself never loads
+           until the overlay opens, and plays there at its native 9:16
+           rather than being cropped into this slot. -->
       <figure class="hero__media">
-        <img src="public/images/image-shop4.webp"
-             alt="The neon Ramyeon Nook sign glowing above K-Stop's row of induction cooking stations"
-             width="667" height="1000" fetchpriority="high" decoding="async">
+        <button class="hero__tour" id="tourOpen" type="button"
+                aria-haspopup="dialog"
+                aria-label="Play the shop tour — a 49-second walkthrough of the nook">
+          <img src="public/images/image-shop4.webp"
+               alt="The neon Ramyeon Nook sign glowing above K-Stop's row of induction cooking stations"
+               width="667" height="1000" fetchpriority="high" decoding="async">
+          <span class="hero__tour-badge" aria-hidden="true">
+            <span class="hero__tour-ring"></span>
+            <span class="hero__tour-text">
+              <span class="hero__tour-label">Take the tour</span>
+              <span class="hero__tour-meta">49 seconds</span>
+            </span>
+          </span>
+        </button>
         <figcaption>The Ramyeon Nook · Camacho St.</figcaption>
       </figure>
 
@@ -805,6 +821,33 @@
     </p>
   </div>
 </footer>
+
+<!-- ── Shop tour ──
+     The clip was shot 9:16 for social, so it gets the whole screen
+     instead of a slot in the layout — on a phone that is simply how
+     this footage is meant to be watched, and on a desktop it beats
+     stretching a vertical video across a wide column.
+
+     preload="none" is load-bearing rather than tidy: even encoded down
+     the clip is 8.7MB, twenty times the rest of the page, and nobody
+     who never opens this dialog should pay for it. Nothing is fetched
+     until it opens. Native controls, because a familiar scrubber beats
+     anything custom on a touch screen. -->
+<div class="tourlb" id="tourLb" hidden
+     role="dialog" aria-modal="true"
+     aria-label="A walkthrough of the K-Stop nook, from the ramyeon wall and toppings counter to the cook stations and floor seating">
+  <div class="tourlb__backdrop" data-tour-close></div>
+  <div class="tourlb__stage">
+    <video class="tourlb__video" id="tourVideo"
+           src="public/video/shop-tour.mp4"
+           poster="public/video/shop-tour-poster.webp"
+           width="1080" height="1920"
+           playsinline preload="none" controls></video>
+  </div>
+  <button class="tourlb__close" id="tourClose" type="button" aria-label="Close the tour">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
 
 <!-- Card picked out of the stack -->
 <div class="lightbox" id="lightbox" hidden>

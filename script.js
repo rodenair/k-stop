@@ -1210,6 +1210,63 @@
     });
   }
 
+  /* ---------- Shop tour ----------
+     The hero photo opens the clip full screen. Nothing about the video
+     is fetched until then — the poster and the 8.7MB behind it are both
+     dead weight for a visitor who never asks for them.
+
+     Playback is left to the native controls once it starts: on a phone
+     the system scrubber and the fullscreen button are better than
+     anything worth rebuilding here. */
+  var tourLb = document.getElementById('tourLb');
+  var tourOpen = document.getElementById('tourOpen');
+
+  if (tourLb && tourOpen) {
+    var tourVideo = document.getElementById('tourVideo');
+    var tourClose = document.getElementById('tourClose');
+
+    var openTour = function () {
+      tourLb.hidden = false;
+      lockScroll();
+      tourClose.focus();
+
+      var started = tourVideo.play();
+      // Autoplay can still be refused even off a tap (data saver, low
+      // power mode). The dialog stays open with the poster and controls
+      // showing, so there is always a way to start it by hand.
+      if (started && typeof started.catch === 'function') {
+        started.catch(function () {});
+      }
+    };
+
+    var closeTour = function () {
+      tourLb.hidden = true;
+      unlockScroll();
+      try {
+        tourVideo.pause();
+        // Back to the poster, so reopening starts the tour rather than
+        // resuming a clip the visitor had already walked away from.
+        tourVideo.currentTime = 0;
+      } catch (e) {}
+      tourOpen.focus();
+    };
+
+    tourOpen.addEventListener('click', openTour);
+    tourClose.addEventListener('click', closeTour);
+    tourVideo.addEventListener('ended', closeTour);
+
+    tourLb.addEventListener('click', function (e) {
+      if (e.target.hasAttribute('data-tour-close')) closeTour();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (tourLb.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeTour(); }
+      // The video's own controls are reachable with the keyboard, so
+      // Tab is left alone here — only Escape is claimed.
+    });
+  }
+
   /* ---------- Reveal sections as they enter the viewport ---------- */
   if (reduced || !('IntersectionObserver' in window)) return;
 

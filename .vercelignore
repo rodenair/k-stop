@@ -18,3 +18,7 @@ public/images/*.zip
 # ...except the two PNGs the page does reference.
 !public/images/favicon-32.png
 !public/images/apple-touch-icon.png
+
+# Camera master for the shop tour — 59MB against the 8.7MB encode the
+# page actually plays. Never serve it.
+public/video/*-master.mp4
