@@ -68,6 +68,88 @@
     jumpTo(lockedY);
   };
 
+  var maxScroll = function () {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  /* ---------- Anchor seek ----------
+     A nav or hero link moves the page across everything between here
+     and the target, and the step deck sits in the middle of that. The
+     deck takes the page over whenever it sees the scroll arrive inside
+     its pin, which it can't tell apart from someone scrolling in — so
+     "Visit K-STOP" was parking on the cards halfway down.
+
+     A seek says where the page is headed. Anything that would grab it
+     on the way stands down until it lands, and the reader touching
+     anything ends the seek, because that is them taking over. */
+
+  var SEEK_QUIET = 200;  // ms of stillness that ends a seek
+  var SEEK_MAX = 3000;   // and the cap, however long the trip
+
+  var seekTo = -1;
+  var seekCap = 0;       // 0 when no seek is running
+  var seekIdle = 0;
+
+  var seeking = function () { return seekCap !== 0; };
+
+  var endSeek = function () {
+    seekCap = 0;
+    seekTo = -1;
+    if (seekIdle) { clearTimeout(seekIdle); seekIdle = 0; }
+  };
+
+  // The page stopping is the other way a seek ends: a target that moved
+  // under a late-loading image is never reached exactly.
+  var armSeekIdle = function () {
+    if (seekIdle) clearTimeout(seekIdle);
+    seekIdle = setTimeout(endSeek, SEEK_QUIET);
+  };
+
+  var beginSeek = function (y) {
+    seekTo = y;
+    seekCap = Date.now() + SEEK_MAX;
+    armSeekIdle();
+  };
+
+  /* Registered before the deck's own scroll handler, and that ordering
+     matters: arriving clears the seek in the same event that the deck
+     then reads, so a link pointing at the deck still hands it the page
+     on landing instead of a frame later. */
+  window.addEventListener('scroll', function () {
+    if (!seekCap) return;
+    if (Date.now() > seekCap || Math.abs(window.scrollY - seekTo) <= 2) endSeek();
+    else armSeekIdle();
+  }, { passive: true });
+
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, endSeek, { passive: true });
+  });
+
+  /* Set by the smooth scroller below when it's running. Without it the
+     browser does the travelling — CSS scroll-behavior on touch — and
+     the click is left alone. */
+  var easeTo = null;
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!link) return;
+
+    var id = link.getAttribute('href');
+    if (id === '#' || id.length < 2) return;
+
+    var dest = document.querySelector(id);
+    if (!dest) return;
+
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    var y = clamp(window.scrollY + dest.getBoundingClientRect().top - pad, 0, maxScroll());
+
+    beginSeek(y);
+    if (!easeTo) return;
+
+    e.preventDefault();
+    easeTo(y);
+  });
+
   /* ---------- Smooth scroll ----------
      Eases the window toward a target position instead of jumping.
      Deliberately kept off touch devices (native momentum is better
@@ -90,10 +172,6 @@
     var sCurrent = sTarget;
     var sFrame = null;
     var sLastSet = Math.round(sCurrent);
-
-    var maxScroll = function () {
-      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    };
 
     var sTick = function () {
       sCurrent += (sTarget - sCurrent) * EASE;
@@ -148,22 +226,12 @@
       sTarget = clamp(sTarget, 0, maxScroll());
     });
 
-    // Anchor links, eased through the same pipe.
-    document.addEventListener('click', function (e) {
-      var link = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!link) return;
-
-      var id = link.getAttribute('href');
-      if (id === '#' || id.length < 2) return;
-
-      var dest = document.querySelector(id);
-      if (!dest) return;
-
-      e.preventDefault();
-      var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      sTarget = clamp(window.scrollY + dest.getBoundingClientRect().top - pad, 0, maxScroll());
+    // Anchor links, eased through the same pipe. The click itself is
+    // handled up with the seek that announces it.
+    easeTo = function (y) {
+      sTarget = y;
       kick();
-    });
+    };
   }
 
   /* ---------- Hero entrance ----------
@@ -789,6 +857,17 @@
       // scrollY to zero on the way.
       if (document.body.classList.contains('is-locked')) return;
 
+      /* A link was clicked while the deck was holding the page — from
+         the nav, which stays put through the whole pin. That's a
+         request to be somewhere else, so the deck lets go rather than
+         catching the page on the way past. */
+      if (seeking()) {
+        release();
+        armed = true;
+        wasOutside = true;
+        return;
+      }
+
       lockY = clamp(lockY, g.pinAt, g.pinAt + g.run);
       if (Math.abs(y - lockY) <= 1) return;
 
@@ -837,6 +916,12 @@
       if (y > g.pinAt + EDGE && y < g.pinAt + g.run - EDGE) armed = true;
       else return;
     }
+
+    // Passing through on the way to somewhere further down the page.
+    // Taking the page over here is what stranded an anchor jump on the
+    // cards; a seek that ends inside the pin has already been cleared
+    // by the time this runs, so landing on the deck still works.
+    if (seeking()) return;
 
     activate(y - g.pinAt < g.run / 2);
   };
