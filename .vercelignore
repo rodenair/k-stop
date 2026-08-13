@@ -15,9 +15,12 @@ public/images/products/*.png
 public/images/Menu/
 public/images/*.zip
 
-# ...except the two PNGs the page does reference.
+# ...except the PNGs the pages do reference, plus the raster QR — the
+# card itself uses the SVG, but a print shop handed the job usually
+# wants a bitmap, and it is 1.6KB.
 !public/images/favicon-32.png
 !public/images/apple-touch-icon.png
+!public/images/qr-review.png
 
 # Camera master for the shop tour — 59MB against the 8.7MB encode the
 # page actually plays. Never serve it.

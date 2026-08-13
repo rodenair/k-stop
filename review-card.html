@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ══ /review-card — PRINTABLE COUNTER CARD ══════════════════
+     Open it and press Cmd/Ctrl-P. A5, one card per sheet.
+
+     Separate from review.html because that page redirects the moment
+     it loads and so could never be printed. This one carries no
+     redirect and no review link of its own — the QR is the link, and
+     it points at /review, so the destination stays editable after the
+     cards are cut.
+
+     ⚠ The QR encodes https://k-stop.vercel.app/review. Regenerate it
+     if the site ever moves and the old origin is not 301'd:
+
+       pip install segno
+       python3 -c "import segno; segno.make('https://YOUR-DOMAIN/review', \
+         error='h').save('public/images/qr-review.svg', scale=10, \
+         dark='#0d0b0a', light=None, border=2)"
+
+     Fonts are loaded here, unlike on the forwarder — this page is
+     read at leisure and then printed, so matching the brand face
+     matters more than shaving a few hundred milliseconds.
+     ═══════════════════════════════════════════════════════════ -->
+
+<title>K-Stop review card — print me</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="icon" href="public/images/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#0d0b0a;
+    --red:#e21b1b;
+    --cream:#f6efe2;
+    --muted:#6d635c;
+    --display:"Archivo Black",Impact,system-ui,sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;padding:2rem 1rem 4rem;
+    background:#3a3532;
+    font-family:var(--body);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  }
+
+  /* Cream rather than the site's black: a full-bleed black A5 drinks
+     a cartridge and comes out banded on the sort of printer a shop
+     actually has behind the counter. */
+  .card{
+    width:148mm;height:210mm;
+    padding:16mm 12mm;
+    background:var(--cream);
+    border:2mm solid var(--red);
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.6);
+  }
+
+  .card__logo{width:26mm;height:26mm;border-radius:6mm}
+
+  .card__kicker{
+    margin:7mm 0 0;
+    font-size:3.4mm;font-weight:700;
+    letter-spacing:.22em;text-transform:uppercase;
+    color:var(--red);
+  }
+
+  .card__title{
+    margin:3mm 0 0;
+    font-family:var(--display);font-weight:400;
+    font-size:11mm;line-height:1.05;
+    letter-spacing:-.01em;
+  }
+
+  .card__copy{
+    margin:4mm 0 0;
+    font-size:4.2mm;line-height:1.5;
+    color:var(--muted);
+    max-width:105mm;
+  }
+
+  /* margin-top:auto pins the QR block to the foot of the card, so the
+     headline can be reworded to any length without the code drifting
+     up and down the page. */
+  .card__qr{
+    margin-top:auto;
+    display:flex;flex-direction:column;align-items:center;gap:3mm;
+  }
+  .card__qr img{
+    width:54mm;height:54mm;
+    display:block;
+    /* White plate under the code: quiet-zone contrast is what the
+       scanner needs, and cream is close enough to off-white to cost
+       reads on a worn card. */
+    background:#fff;
+    padding:3mm;
+    border-radius:2mm;
+  }
+  .card__scan{
+    margin:0;
+    font-size:3.6mm;font-weight:600;
+    letter-spacing:.02em;
+  }
+  /* The line for anyone who won't point a camera at a card. */
+  .card__url{
+    margin:0;
+    font-size:3.4mm;
+    color:var(--muted);
+  }
+
+  .card__foot{
+    margin:6mm 0 0;
+    font-size:3.2mm;
+    color:var(--muted);
+  }
+
+  .hint{
+    max-width:148mm;
+    color:#cfc6bb;font-size:.9rem;line-height:1.6;text-align:center;
+  }
+  .hint b{color:#fff}
+
+  @page{ size:A5; margin:0 }
+
+  @media print{
+    body{margin:0;padding:0;background:#fff;display:block}
+    .hint{display:none}
+    .card{
+      width:148mm;height:210mm;
+      box-shadow:none;
+      /* Printers strip background colour by default. Without this the
+         cream plate and the red frame come out as bare paper. */
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <img class="card__logo" src="public/images/image-logo.webp" alt="" width="98" height="98">
+
+  <p class="card__kicker">Good food, good mood</p>
+
+  <h1 class="card__title">How did we<br>do today?</h1>
+
+  <!-- Asks everyone the same way. No "if you enjoyed it" qualifier and
+       nothing offered in return — Google treats both as review gating
+       and can pull the listing's reviews over it. -->
+  <p class="card__copy">
+    Scan the code and tell us on Google. A minute of your time helps the
+    next person in Balanga find the Nook.
+  </p>
+
+  <div class="card__qr">
+    <img src="public/images/qr-review.svg" alt="QR code linking to the K-Stop review page" width="204" height="204">
+    <p class="card__scan">Point your camera here</p>
+    <p class="card__url">k-stop.vercel.app/review</p>
+  </div>
+
+  <p class="card__foot">K-Stop Korean Mart &amp; DIY Ramyeon Nook · Camacho St., Balanga City</p>
+</div>
+
+<p class="hint">
+  <b>Printing:</b> Cmd&#8209;P (Mac) or Ctrl&#8209;P (Windows) → paper size <b>A5</b>,
+  margins <b>None</b>, and tick <b>Background graphics</b> or the cream plate and red
+  frame won't print. On A4, choose <b>Fit to page</b> and trim.
+  <br><br>
+  Handing the job to a print shop, or building a poster in Canva? The bare code is at
+  <a href="public/images/qr-review.svg" style="color:#fff">qr-review.svg</a> (vector, scales
+  to any size) and <a href="public/images/qr-review.png" style="color:#fff">qr-review.png</a>
+  (1480&#8239;px bitmap).
+</p>
+
+</body>
+</html>

@@ -1192,6 +1192,101 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .tourlb__stage{padding-top:calc(env(safe-area-inset-top,0px) + .5rem)}
 }
 
+/* ─────────────── Review prompt ───────────────
+   A card parked in the corner, not an overlay: no backdrop, nothing
+   dimmed, the page stays fully usable behind it. z-index sits under
+   both the lightbox (200) and the tour (210) on purpose — if someone
+   opens a poster while this is up, the poster wins and the prompt is
+   simply covered rather than poking through it. */
+
+.rev[hidden]{display:none}
+.rev{
+  position:fixed;z-index:150;
+  right:calc(env(safe-area-inset-right,0px) + 1.25rem);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 1.25rem);
+  width:min(22rem,calc(100vw - 2.5rem));
+  padding:1.5rem 1.5rem 1.35rem;
+  background:var(--ink-2);color:var(--cream);
+  border:1px solid var(--line-light);
+  border-radius:var(--r);
+  box-shadow:0 28px 60px -20px rgba(6,5,5,.7);
+  /* Held off-screen until the JS adds .is-in, so it never flashes in
+     place on load. */
+  opacity:0;transform:translateY(1rem);
+  transition:opacity .38s ease, transform .38s cubic-bezier(.22,1,.36,1);
+}
+.rev.is-in{opacity:1;transform:none}
+
+.rev__stars{
+  display:flex;gap:.15rem;
+  margin:0 0 .8rem;
+  color:var(--amber);
+}
+
+.rev__title{
+  font-family:var(--display);font-weight:400;
+  font-size:1.35rem;line-height:1.15;
+  margin:0 0 .5rem;
+  /* The display face runs hot next to body copy at this size. */
+  letter-spacing:-.01em;
+}
+
+.rev__copy{
+  margin:0 0 1.25rem;
+  font-size:.92rem;line-height:1.55;
+  color:#d9cfc2;
+}
+
+.rev__actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.rev .btn{--btn-bg:var(--k-red);font-size:.9rem}
+.rev .btn:hover{background:var(--k-red-dark);border-color:var(--k-red-dark)}
+
+/* "Not now" is deliberately a quiet text button rather than a second
+   .btn — two equal-weight pills would make declining feel like half
+   the point of the card. */
+.rev__later{
+  padding:.7rem 1rem;
+  font:inherit;font-size:.9rem;font-weight:600;
+  color:var(--muted-light);
+  background:none;border:0;border-radius:999px;
+  cursor:pointer;
+  transition:color .18s ease;
+}
+.rev__later:hover{color:var(--cream)}
+
+.rev__close{
+  position:absolute;top:.45rem;right:.45rem;
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  font-size:1.35rem;line-height:1;
+  color:var(--muted-light);
+  background:none;border:0;border-radius:999px;
+  cursor:pointer;
+  transition:color .18s ease, background .18s ease;
+}
+.rev__close:hover{color:var(--cream);background:rgba(255,255,255,.08)}
+
+/* Full-width sheet on a phone. Squaring off the bottom corners lets it
+   sit on the edge of the screen instead of floating a few pixels above
+   it, which on a tall phone just wastes thumb-reachable space. */
+@media (max-width:680px){
+  .rev{
+    right:0;left:0;bottom:0;
+    width:auto;
+    padding:1.35rem 1.25rem calc(env(safe-area-inset-bottom,0px) + 1.25rem);
+    border-width:1px 0 0;
+    border-radius:var(--r) var(--r) 0 0;
+  }
+  .rev__actions{gap:.25rem}
+  .rev .btn{flex:1 1 auto}
+}
+
+/* The card still appears — it is information, not decoration — it just
+   arrives without the slide. */
+@media (prefers-reduced-motion:reduce){
+  .rev{transition:opacity .01ms;transform:none}
+}
+
 /* ─────────────── Gallery ─────────────── */
 
 .gallery{

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ══ /review — GOOGLE REVIEW FORWARDER ══════════════════════
+     This is what the printed QR cards point at, which is the whole
+     reason it exists: the cards on the tables can't be edited, but
+     this file can. Change the destination here and every card ever
+     printed follows.
+
+     GOOGLE REVIEW LINK — ⚠ PLACEHOLDER, same value as in index.html.
+     It appears twice below (the meta refresh and the button) plus
+     once in the script. Update all three together. See the banner at
+     the top of index.html for where to get the real link.
+
+     Deliberately standalone: no styles.css, no Google Fonts, no
+     script.js. The page should be gone before any of that could
+     finish loading, and a webfont blocking the first paint of a page
+     that lives for 400ms is the wrong trade.
+     ═══════════════════════════════════════════════════════════ -->
+
+<title>Rate K-Stop on Google</title>
+
+<!-- A redirect must never be indexed — it would compete with the real
+     page and leak the review link into search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0b0a">
+
+<!-- The no-JS path. One second, so a reader who lands here with
+     scripting off still gets there without touching anything, but
+     late enough that the button below is visible and clickable
+     first. -->
+<meta http-equiv="refresh" content="1; url=https://maps.app.goo.gl/3YqeAL5nS18oT7h2A">
+
+<link rel="icon" href="public/images/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:1.1rem;
+    padding:2rem;
+    background:#0d0b0a;color:#f6efe2;
+    font:500 1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    text-align:center;
+  }
+  img{width:72px;height:72px;border-radius:16px}
+  p{margin:0;color:#b8ada4;font-size:.95rem}
+  a{
+    display:inline-flex;align-items:center;justify-content:center;
+    margin-top:.4rem;padding:.8rem 1.6rem;
+    background:#e21b1b;color:#fff;
+    font-weight:700;text-decoration:none;
+    border-radius:999px;
+  }
+  a:focus-visible{outline:3px solid #f0a52a;outline-offset:3px}
+</style>
+</head>
+<body>
+
+<img src="public/images/image-logo.webp" alt="K-Stop" width="72" height="72">
+
+<p>Taking you to Google…</p>
+
+<!-- The manual path. Present from the first paint rather than
+     revealed after a timeout, because the reader most likely to need
+     it — bad signal in the shop, a browser that blocked the
+     redirect — is exactly the one who won't wait for a timeout. -->
+<!-- GOOGLE REVIEW LINK -->
+<a href="https://maps.app.goo.gl/3YqeAL5nS18oT7h2A" rel="noopener">Rate us on Google</a>
+
+<script>
+  /* GOOGLE REVIEW LINK */
+  var to = 'https://maps.app.goo.gl/3YqeAL5nS18oT7h2A';
+  /* replace() rather than assign(): the back button should return the
+     reader to wherever they came from, not bounce them through this
+     page a second time. */
+  setTimeout(function () { location.replace(to); }, 350);
+</script>
+
+</body>
+</html>

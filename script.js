@@ -1267,6 +1267,120 @@
     });
   }
 
+  /* ---------- Review prompt ----------
+     Asks once, after the reader has scrolled clear of the customer
+     wall. Everything below this block early-returns under
+     prefers-reduced-motion, which is why the prompt is wired up here
+     rather than at the end: the ask is content, not an animation, and
+     a reduced-motion reader should still get it.
+
+     Kept non-modal on purpose — no scroll lock, no focus trap. The
+     step deck above takes the page over while it deals, and anything
+     that parks the body has to negotiate with it (see the notes at
+     the deck's wheel handler). A card that only paints has nothing to
+     negotiate. */
+
+  var rev = document.getElementById('rev');
+
+  if (rev) {
+    var REV_KEY = 'kstop-review';
+    /* Asked and dismissed, then quiet for three months. Never asking
+       again would be wrong: somebody who declined in March may well
+       be a regular by June, and that is a fair time to ask once more. */
+    var REV_QUIET_MS = 90 * 24 * 60 * 60 * 1000;
+
+    /* Private browsing throws on storage access rather than returning
+       null, so every read and write is guarded — same as the intro's
+       session flag. A reader whose storage is unavailable gets asked
+       each visit, which beats crashing the rest of this file. */
+    var revAsked = function () {
+      try {
+        var t = parseInt(localStorage.getItem(REV_KEY), 10);
+        return !!t && Date.now() - t < REV_QUIET_MS;
+      } catch (e) { return false; }
+    };
+
+    var revRemember = function () {
+      try { localStorage.setItem(REV_KEY, String(Date.now())); } catch (e) {}
+    };
+
+    if (!revAsked()) {
+      var family = document.getElementById('family');
+
+      var revClose = function () {
+        if (rev.hidden) return;
+        rev.classList.remove('is-in');
+        revRemember();
+        // Out of the DOM once the fade finishes, so a stray tab stop
+        // can't land on an invisible card.
+        setTimeout(function () { rev.hidden = true; }, 400);
+      };
+
+      var revOpen = function () {
+        if (!rev.hidden) return;
+        rev.hidden = false;
+        // Two frames: one for `hidden` to lift, one for the browser to
+        // pick up the starting transform before it is transitioned
+        // away. Collapsing this to a single frame drops the slide.
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { rev.classList.add('is-in'); });
+        });
+      };
+
+      /* Deliberately a scroll check rather than an IntersectionObserver.
+         An observer only reports threshold crossings, and the wall can
+         be cleared without ever crossing one: jump from the hero to
+         #visit through the nav and the section goes from below the
+         viewport to above it in a single frame, ratio 0 both sides, no
+         callback, no prompt. Reading the rect asks the question that
+         was actually meant — is the wall behind us — and answers it the
+         same way however the reader got there.
+
+         Under a lightbox or the tour the body is pinned, so sliding a
+         card in behind the overlay would only be discovered on close.
+         Leaving the listener attached retries on the next scroll once
+         the lock lifts. */
+      var revCheck = function () {
+        if (!family || family.getBoundingClientRect().bottom > 0) return;
+        if (document.body.classList.contains('is-locked')) return;
+        window.removeEventListener('scroll', revCheck);
+        revOpen();
+      };
+
+      window.addEventListener('scroll', revCheck, { passive: true });
+      // A deep link lands past the wall with no scroll event to follow.
+      revCheck();
+
+      rev.addEventListener('click', function (e) {
+        var el = e.target;
+        while (el && el !== rev) {
+          if (el.hasAttribute('data-rev-close')) { revClose(); return; }
+          el = el.parentNode;
+        }
+      });
+
+      // Following the link counts as answered — the tab that opens is
+      // the review box itself, and coming back to a repeat of the ask
+      // would read as though the visit hadn't registered.
+      var revGo = document.getElementById('revGo');
+      if (revGo) revGo.addEventListener('click', revClose);
+
+      document.addEventListener('keydown', function (e) {
+        if (rev.hidden || e.key !== 'Escape') return;
+        /* The lightbox and the tour both claim Escape by calling
+           preventDefault before closing, and both are registered above
+           this handler, so by the time it runs they have already shut
+           and unlocked the body — testing for the lock here would read
+           a state that is one line stale and take the same Escape a
+           second time, dismissing this card behind the overlay the
+           reader meant to close. defaultPrevented is the durable
+           signal: somebody in front already answered this key. */
+        if (e.defaultPrevented) return;
+        revClose();
+      });
+    }
+  }
+
   /* ---------- Reveal sections as they enter the viewport ---------- */
   if (reduced || !('IntersectionObserver' in window)) return;
 
