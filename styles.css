@@ -706,56 +706,63 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   .build__note{display:block}
 }
 
-/* ─────────────── Step deck ───────────────
-   Six poster cards dealt one per gesture while the pin holds the
-   stage: a flat horizontal row on wide screens, one card at a time
-   on phones.
-   The base styles below are the no-JS / reduced-motion fallback:
-   a plain grid where every step is readable at once. The
-   `is-live` class (added by script.js) switches on the pin.
+/* ─────────────── Step cards ───────────────
+   Six poster cards, all of them on screen at once.
+
+   This was a pinned stage that took the page over and dealt one card
+   per gesture. Readers hit it as the page having stopped: nothing said
+   the scroll had been taken, nothing said how many cards were left,
+   and on a phone the position indicator was switched off entirely.
+   A grid has no hidden state to signal — every step is simply there,
+   read by scrolling the page like everything else.
+
+   Six across on a wide screen, three at 940 and two on a phone. The
+   posters are small at six across, but they were never legible at
+   deck size either: the label under each card carries the step, and
+   one tap opens the poster full size in the lightbox.
    ───────────────────────────────────────── */
 
-.deck{
-  /* The row's card size. Phones don't use this — script.js writes
-     --card-w inline there, sized to the height the stage ends up
-     with, since one card has the whole stage to fill. */
-  --card-w:clamp(180px,22vw,300px);
-  /* Step between cards along the row. Cards still overlap — six laid
-     out edge to edge would need 1728px against a 1265px stage at
-     1280 — but at 13vw the row reads as a row rather than a pile:
-     ~1100px of the stage used at 1280, against 784px at 8vw. */
-  --spread:clamp(30px,13vw,170px);
-  position:relative;
-  margin-top:3rem;
-}
-
-.deck__stage{
-  width:min(100% - 2.5rem,var(--wrap));
-  margin-inline:auto;
+.steps{
+  list-style:none;
+  margin:3rem 0 0;
+  padding:0;
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:1rem;
+  grid-template-columns:repeat(6,1fr);
+  gap:1.75rem 1rem;
 }
 
 .fcard{
-  display:block;
+  display:flex;
+  flex-direction:column;
+  gap:.8rem;
+  width:100%;
+  padding:0;
+  background:none;
+  border:0;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* The frame the poster sits in. The border, radius and clipping live
+   here rather than on the button so the label stays outside the card
+   edge, and so the lift has something of its own to move. */
+.fcard__inner{
+  position:relative;display:block;
   width:100%;
   aspect-ratio:3/4;
-  padding:0;
   background:var(--ink-2);
   border:1px solid var(--line-light);
   border-radius:14px;
   overflow:hidden;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.fcard__inner{
-  position:relative;display:block;
-  width:100%;height:100%;
-  transition:transform .28s cubic-bezier(.22,.61,.36,1);
+  transition:transform .28s cubic-bezier(.22,.61,.36,1),
+             border-color .28s ease;
 }
 .fcard:hover .fcard__inner,
-.fcard:focus-visible .fcard__inner{transform:translateY(-10px) scale(1.03)}
+.fcard:focus-visible .fcard__inner{
+  transform:translateY(-10px) scale(1.03);
+  border-color:var(--amber);
+}
 
 /* The six posters come in three aspect ratios: 900x1439, 900x1350
    and 900x1200. `fill` stretches each one to the card box rather
@@ -773,168 +780,36 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   background:#120e0d;
 }
 
-.deck__caption,.deck__hint{display:none}
-
-.deck__ruler{
-  position:absolute;
-  width:var(--spread);height:0;
-  visibility:hidden;pointer-events:none;
-}
-
-/* ---- Live mode: pinned stage + dealt row ---- */
-
-/* The run is what gives the sticky stage something to stay pinned
-   against; nothing is read from a position within it any more, and
-   script.js parks the page at whichever end the reader will leave
-   through, so it is never actually scrolled along. Its length only
-   has to be enough that a fast flick can't clear the whole thing
-   between two frames and miss the deck entirely. */
-.deck.is-live{
-  --run:420vh;
-  height:calc(100vh + var(--run));
-  height:calc(100svh + var(--run));
-}
-.deck.is-live .deck__sticky{
-  position:sticky;
-  /* Same two corrections the build pin already carries: clear the
-     76px sticky nav, which was drawing over the top of the stage,
-     and size in svh. At 100vh the pinned box was a URL bar taller
-     than the phone could show, so the caption and the "tap a card"
-     hint hung below the fold for the whole pin. */
-  top:var(--nav-h);
-  height:calc(100vh - var(--nav-h));
-  height:calc(100svh - var(--nav-h));
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:clamp(1rem,3vh,2.25rem);
-  /* Clips cards while they fly in. Safe here: the overflow sits
-     on the sticky element itself, not on an ancestor. */
-  overflow:hidden;
-}
-.deck.is-live .deck__stage{
-  display:block;position:relative;
-  width:100%;
-  height:calc(var(--card-w) * 4 / 3);
-  margin:0;
-}
-.deck.is-live .fcard{
-  position:absolute;left:50%;top:50%;
-  width:var(--card-w);
-  transform:translate(-50%,-50%)
-            translate3d(calc(var(--tx,0) * 1px), calc(var(--ty,0) * 1px), 0)
-            scale(var(--sc,1));
-  opacity:var(--op,1);
-  z-index:calc(var(--i) + 1);
-  will-change:transform,opacity;
-  box-shadow:0 22px 45px -18px rgba(0,0,0,.85);
-  /* Cards are dealt whole, so script.js only ever writes the landed or
-     the waiting position — this carries the move between them, and its
-     duration is read back by the script to decide how long input stays
-     locked. Nothing here runs under reduced motion: that never gets
-     `is-live` in the first place. */
-  transition:transform .5s cubic-bezier(.22,.61,.36,1), opacity .3s ease;
-}
-
-/* The first paint has to be a jump, not a transition: until it runs,
-   every card is sitting at the centre of the stage at full opacity,
-   and animating out of that means six cards visibly scattering on
-   load. script.js adds `is-ready` once the opening state is committed. */
-.deck.is-live:not(.is-ready) .fcard{transition:none}
-
-/* Zero opacity still answers taps. On a phone the cards that aren't
-   showing sit directly over the one that is. */
-.deck.is-live .fcard.is-off{pointer-events:none}
-.deck.is-live .deck__caption,
-.deck.is-live .deck__hint{display:block}
-
-.deck__caption{text-align:center;max-width:34em;padding-inline:1.25rem}
-.deck__count{
-  margin:0 0 .5rem;
-  font-family:var(--display);font-size:.95rem;letter-spacing:.06em;
+/* The step number and title, in the open rather than baked into the
+   poster art — at this size the printed lettering is decoration, not
+   copy anyone can read. The description stays in the lightbox. */
+.fcard__label{display:block}
+.fcard__no{
+  display:block;
+  margin-bottom:.25rem;
+  font-family:var(--display);font-size:.92rem;letter-spacing:.06em;
   color:var(--amber);
 }
-.deck__count span{
-  font-family:var(--body);font-size:.7rem;font-weight:600;
-  letter-spacing:.18em;text-transform:uppercase;
-  color:var(--muted-light);margin-left:.35rem;
-}
-.deck__caption h3{font-size:clamp(1.45rem,3.4vw,2.15rem);color:var(--cream);margin-bottom:.6rem}
-.deck__desc{margin:0;color:var(--muted-light);font-size:1rem;line-height:1.6}
-
-.deck__hint{
-  margin:0;
-  font-size:.68rem;font-weight:700;
-  letter-spacing:.2em;text-transform:uppercase;
-  color:var(--muted-light);
-  opacity:.75;
+.fcard__title{
+  display:block;
+  color:var(--cream);
+  font-size:.95rem;font-weight:600;line-height:1.35;
 }
 
-/* Step pips. Built by script.js and only shown where one card holds
-   the stage on its own — the row shows its own position. Hidden in
-   the unpinned short-screen fallback below, where all six cards are
-   on screen at once and there is no "current" step. */
-.deck__pips{display:none}
-/* @media (max-width:780px) and (min-height:521px){
-  .deck.is-live .deck__pips{
-    display:flex;
-    justify-content:center;
-    gap:.5rem;
-    margin:0;padding:0;
-    list-style:none;
-  }
-} */
-.deck__pips li{
-  width:26px;height:26px;
-  display:grid;place-items:center;
-  border:1px solid var(--line-light);
-  border-radius:50%;
-  font-family:var(--display);font-size:.72rem;
-  color:var(--muted-light);
-  transition:background .3s ease, border-color .3s ease, color .3s ease;
+/* Six across needs a desk. Below that the row folds rather than
+   shrinking the posters into stamps — two on a phone still fits
+   every step within a screen or so of ordinary scrolling. */
+@media (max-width:940px){
+  .steps{grid-template-columns:repeat(3,1fr);gap:2rem 1.25rem}
+  .fcard__title{font-size:1rem}
 }
-.deck__pips li.is-done{color:var(--cream);border-color:var(--muted-light)}
-.deck__pips li.is-on{background:var(--red);border-color:var(--red);color:#fff}
-
-/* The same escape hatch the build pin gets one section up. A 240px
-   card stage, a caption and the hint need ~400px; a landscape phone
-   offers under 300 once the nav is clear, and overflow:hidden ate
-   the difference. Below this, drop the pin and show the plain grid
-   — the no-JS and reduced-motion layout. */
-@media (max-height:520px){
-  .deck.is-live{height:auto}
-  .deck.is-live .deck__sticky{
-    position:static;
-    height:auto;
-    padding:3rem 0;
-    overflow:visible;
-  }
-  .deck.is-live .deck__stage{
-    position:static;
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:1rem;
-    width:min(100% - 2.5rem,var(--wrap));
-    height:auto;
-    margin-inline:auto;
-  }
-  .deck.is-live .fcard{
-    position:static;
-    width:100%;
-    transform:none;
-    opacity:1;
-    box-shadow:none;
-    will-change:auto;
-  }
-  /* script.js still tracks a current step it has no way to know is
-     unused here, so it goes on marking the other five `is-off`. Every
-     card is on screen and tappable in this layout — and that rule
-     outranks the reset above, so it needs undoing by name. */
-  .deck.is-live .fcard.is-off{pointer-events:auto}
-  /* Both describe whichever card is current, and none of them is
-     current here — all six are on screen at once, each carrying its
-     own step number on the poster. */
-  .deck.is-live .deck__caption,
-  .deck.is-live .deck__hint{display:none}
+@media (max-width:680px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:420px){
+  .steps{gap:1.5rem .9rem}
+  .fcard__no{font-size:.85rem}
+  .fcard__title{font-size:.9rem}
 }
 
 /* ─────────────── Lightbox ─────────────── */
@@ -964,6 +839,19 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   width:auto;
   border-radius:12px;
   box-shadow:0 40px 90px -30px rgba(0,0,0,.9);
+}
+/* "Step 3 of 6" above the title. The step number carries the display
+   face and the amber; the "of 6" is dropped back to small caps so the
+   position reads as a footnote to it rather than part of the count. */
+.lightbox__count{
+  margin:0 0 .5rem;
+  font-family:var(--display);font-size:.95rem;letter-spacing:.06em;
+  color:var(--amber);
+}
+.lightbox__count span{
+  font-family:var(--body);font-size:.7rem;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted-light);margin-left:.35rem;
 }
 .lightbox__text h3{font-size:clamp(1.5rem,3.5vw,2.2rem);color:var(--cream);margin-bottom:.7rem}
 .lightbox__text p:last-child{margin:0;color:var(--muted-light);line-height:1.6}
@@ -1492,45 +1380,6 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 
 @media (max-width:780px){
   html{scroll-padding-top:76px}
-
-  /* Shorter pin on phones — 420vh of scroll is a lot of thumb. At
-     300vh over six cards that's half a screen of scroll per card. */
-  .deck.is-live{--run:300vh}
-
-  /* One card at a time, filling the stage. --spread doesn't apply
-     here: the stage takes every pixel the caption, pips and hint
-     leave, and script.js sizes the card off the result — which is
-     why min-height has to stay out of it, or the card would be
-     feeding the height it's derived from. */
-  .deck.is-live .deck__stage{
-    flex:1 1 auto;
-    height:auto;
-    min-height:0;
-  }
-
-  /* The sentence is the first thing to go when height is scarce, and
-     the card itself is now big enough to read. It is still there in
-     the lightbox when a card is tapped. */
-  .deck.is-live .deck__desc{display:none}
-
-  /* The pips say "step 4 of 6" more directly than the line does, so
-     the line stays for screen readers only — the caption is the live
-     region that announces each change. */
-  .deck.is-live .deck__count{
-    position:absolute;
-    width:1px;height:1px;
-    padding:0;margin:-1px;
-    overflow:hidden;
-    clip-path:inset(50%);
-    white-space:nowrap;
-  }
-
-  /* Two of the six titles wrap to a second line at this width. Left
-     to itself the caption swings 24px between cards, which resizes
-     the stage and so resizes the card on every step. Reserving both
-     lines holds it still. The 1.03 is the heading line-height, so
-     this tracks the clamped font size. */
-  .deck.is-live .deck__caption h3{min-height:calc(2.06em)}
 
   .gallery{grid-auto-rows:200px}
   .g--tall{grid-row:span 1}

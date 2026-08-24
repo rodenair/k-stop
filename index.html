@@ -404,97 +404,120 @@
     </div>
   </section>
 
-  <!-- ───────────────────────── HOW IT WORKS ───────────────────────── -->
-  <section class="section section--dark section--deck" id="how">
+  <!-- ───────────────────────── HOW IT WORKS ─────────────────────────
+       Six poster cards, all on screen at once. This used to be a pinned
+       stage that ate the scroll and dealt one card per gesture, which
+       readers hit as the page refusing to move with no sign of why or
+       how much was left. Nothing is behind a gesture now, so there is
+       nothing to signpost: the steps are a list, read by scrolling the
+       page like everything else. Tapping a card still opens the poster
+       full size in the lightbox. -->
+  <section class="section section--dark" id="how">
     <div class="wrap">
       <header class="head head--light">
         <p class="kicker">Let's make some ramyeon</p>
         <h2>Six steps, that's it</h2>
         <p class="sub">No waiting on a kitchen. You're the chef — we just set the table.</p>
       </header>
-    </div>
 
-    <div class="deck" id="deck">
-      <div class="deck__sticky">
-        <div class="deck__stage" id="deckStage">
-
-          <button class="fcard" type="button" style="--i:0"
+      <ol class="steps" id="steps">
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 1 of 6"
                   data-title="Get your utensils"
                   data-desc="Grab a bowl, spoon, fork and chopsticks from the rack before you start cooking."
                   data-alt="In-store poster for step one: get your utensils — bowl, spoon, fork and chopsticks">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-1.webp" alt="Step 1 — Get your utensils" width="900" height="1439" loading="lazy">
+              <img src="public/images/steps/step-1.webp" alt="Step 1 — Get your utensils" width="900" height="1439" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 1</span>
+              <span class="fcard__title">Get your utensils</span>
             </span>
           </button>
+        </li>
 
-          <button class="fcard" type="button" style="--i:1"
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 2 of 6"
                   data-title="Choose your ramyeon &amp; toppings"
                   data-desc="Shin, Jin, Buldak original or carbonara, Kimchi — then load it up from the topping bar."
                   data-alt="In-store poster for step two: choose your ramyeon pack and toppings">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-2.webp" alt="Step 2 — Choose your ramyeon and toppings" width="900" height="1350" loading="lazy">
+              <img src="public/images/steps/step-2.webp" alt="Step 2 — Choose your ramyeon and toppings" width="900" height="1350" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 2</span>
+              <span class="fcard__title">Choose your ramyeon &amp; toppings</span>
             </span>
           </button>
+        </li>
 
-          <button class="fcard" type="button" style="--i:2"
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 3 of 6"
                   data-title="Add drinks, snacks &amp; dessert"
                   data-desc="Milkis, banana milk or a Power Cup. Shrimp crackers, honey butter chips, Yopokki, Melona."
                   data-alt="In-store poster for step three: choose drinks, snacks and dessert">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-3.webp" alt="Step 3 — Add drinks, snacks and dessert" width="900" height="1350" loading="lazy">
+              <img src="public/images/steps/step-3.webp" alt="Step 3 — Add drinks, snacks and dessert" width="900" height="1350" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 3</span>
+              <span class="fcard__title">Add drinks, snacks &amp; dessert</span>
             </span>
           </button>
+        </li>
 
-          <button class="fcard" type="button" style="--i:3"
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 4 of 6"
                   data-title="Pay at the cashier"
                   data-desc="Bring your basket to the counter and pay with cash, GCash or card. Keep your receipt."
                   data-alt="In-store poster for step four: pay at the cashier with cash, GCash or card">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-4.webp" alt="Step 4 — Pay at the cashier" width="900" height="1350" loading="lazy">
+              <img src="public/images/steps/step-4.webp" alt="Step 4 — Pay at the cashier" width="900" height="1350" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 4</span>
+              <span class="fcard__title">Pay at the cashier</span>
             </span>
           </button>
+        </li>
 
-          <button class="fcard" type="button" style="--i:4"
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 5 of 6"
                   data-title="Cook at the station"
                   data-desc="One click for soup, two for stir-fry, three for tteokbokki-style. Careful — the pot gets hot."
                   data-alt="In-store poster for step five: cook your ramyeon at the induction station">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-5.webp" alt="Step 5 — Cook at the station" width="900" height="1200" loading="lazy">
+              <img src="public/images/steps/step-5.webp" alt="Step 5 — Cook at the station" width="900" height="1200" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 5</span>
+              <span class="fcard__title">Cook at the station</span>
             </span>
           </button>
+        </li>
 
-          <button class="fcard" type="button" style="--i:5"
+        <li>
+          <button class="fcard" type="button"
                   data-count="Step 6 of 6"
                   data-title="CLAYGO"
                   data-desc="Clean as you go: bin your trash, return your bowl, leave the table ready for the next guest."
                   data-alt="In-store poster for step six: CLAYGO, clean as you go">
             <span class="fcard__inner">
-              <img src="public/images/steps/step-6.webp" alt="Step 6 — CLAYGO, clean as you go" width="900" height="1200" loading="lazy">
+              <img src="public/images/steps/step-6.webp" alt="Step 6 — CLAYGO, clean as you go" width="900" height="1200" loading="lazy" decoding="async">
+            </span>
+            <span class="fcard__label">
+              <span class="fcard__no">Step 6</span>
+              <span class="fcard__title">CLAYGO</span>
             </span>
           </button>
+        </li>
+      </ol>
 
-        </div>
-
-        <div class="deck__caption" id="deckCaption" aria-live="polite">
-          <p class="deck__count">Step 1 <span>of 6</span></p>
-          <h3>Get your utensils</h3>
-          <p class="deck__desc">Grab a bowl, spoon, fork and chopsticks from the rack before you start cooking.</p>
-        </div>
-
-        <p class="deck__hint" id="deckHint">Scroll to reveal cards. Tap a card to zoom</p>
-
-        <!-- Sized by --spread so the script can read the resolved px
-             value instead of re-implementing the clamp() in JS. -->
-        <span class="deck__ruler" id="deckRuler" aria-hidden="true"></span>
-      </div>
-    </div>
-
-    <div class="wrap">
       <div class="notice">
         <p><strong>Please be considerate.</strong> Cook one at a time, use the provided utensils, and keep the station clean — together we keep it a clean, safe and happy ramyeon experience.</p>
       </div>
@@ -881,7 +904,7 @@
     <button class="lightbox__close" type="button" data-close aria-label="Close">&times;</button>
     <img class="lightbox__img" id="lbImg" alt="">
     <div class="lightbox__text">
-      <p class="deck__count" id="lbCount"></p>
+      <p class="lightbox__count" id="lbCount"></p>
       <h3 id="lbTitle"></h3>
       <p id="lbDesc"></p>
     </div>
@@ -894,9 +917,9 @@
      place, which is the warmest moment to ask.
 
      Not a dialog: no role="dialog", no aria-modal, no scroll lock. It
-     is a nudge sitting beside the page, and keeping it non-modal is
-     what lets the step deck keep hijacking the scroll underneath it
-     without the two fighting. Escape closes it, nothing is trapped.
+     is a nudge sitting beside the page, so the reader can go on
+     scrolling past it and answer whenever they like — or not at all.
+     Escape closes it, nothing is trapped.
 
      Hidden in the markup rather than added by JS, so the link is real
      and the copy is editable without touching script.js. Without JS
