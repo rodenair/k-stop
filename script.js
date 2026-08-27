@@ -679,7 +679,7 @@
   if (reduced || !('IntersectionObserver' in window)) return;
 
   var targets = document.querySelectorAll(
-    '.head, .card, .steps li, .notice, .bento__item, .poster, .pick, .g, .visit__main, .visit__info, .foot-note'
+    '.head, .card, .steps li, .notice, .bento__item, .poster, .pick, .plist, .g, .visit__main, .visit__info, .foot-note'
   );
 
   Array.prototype.forEach.call(targets, function (el) {

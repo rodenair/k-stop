@@ -1,0 +1,342 @@
+{
+  "categories": [
+    {
+      "name": "Bento boxes",
+      "products": [
+        {
+          "category": "Bento boxes",
+          "name": "Jeyuk Bokkeum Bento",
+          "description": "Spicy stir-fried pork with steamed rice, japchae, kimchi and a side sauce.",
+          "price": 149,
+          "variations": [],
+          "photo": "image-jeyuk-bokkeum.webp",
+          "alt": "Jeyuk Bokkeum bento box from K-Stop with steamed rice, japchae, kimchi and spicy stir-fried pork",
+          "soldOut": false
+        },
+        {
+          "category": "Bento boxes",
+          "name": "Seupaem Bento",
+          "description": "Glazed spam cubes, rolled egg, japchae and steamed rice.",
+          "price": 139,
+          "variations": [],
+          "photo": "image-seupaem-bento.webp",
+          "alt": "Seupaem bento box from K-Stop with glazed spam cubes, rolled egg, japchae and steamed rice",
+          "soldOut": false
+        },
+        {
+          "category": "Bento boxes",
+          "name": "Eomuk & Bulgogi Bento",
+          "description": "Beef bulgogi and stir-fried fish cake with steamed rice, kimchi and a side sauce.",
+          "price": 159,
+          "variations": [],
+          "photo": "image-eomuk-bulgogi-bento.webp",
+          "alt": "Eomuk and bulgogi bento box from K-Stop with beef bulgogi, stir-fried fish cake, steamed rice and kimchi",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "name": "Bites, sides & sweets",
+      "products": [
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Kimchi Fried Rice",
+          "description": "Kimchi fried rice with corn and ham, topped with sliced rolled egg.",
+          "price": 49,
+          "variations": [],
+          "photo": "image-kimchi-fried-rice.webp",
+          "alt": "Kimchi fried rice from K-Stop topped with sliced rolled egg",
+          "soldOut": false
+        },
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Samgak Kimbap",
+          "description": "Triangle rice ball wrapped in seaweed.",
+          "price": 40,
+          "variations": [
+            {
+              "name": "Spam",
+              "price": null
+            },
+            {
+              "name": "Tuna",
+              "price": null
+            }
+          ],
+          "photo": "image-samgak-kimbap.webp",
+          "alt": "Samgak kimbap rice triangles from K-Stop wrapped in printed sleeves, spam and tuna flavours",
+          "soldOut": false
+        },
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Seupaem Museubi",
+          "description": "Glazed spam over pressed rice, banded with seaweed and sesame.",
+          "price": 55,
+          "variations": [],
+          "photo": "image-seupaem-museubi.webp",
+          "alt": "Seupaem museubi from K-Stop, glazed spam over pressed rice banded with seaweed and sesame seeds",
+          "soldOut": false
+        },
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Kimbap Bites",
+          "description": "Seaweed rice rolls sliced into rounds, packed with vegetables and egg.",
+          "price": 75,
+          "variations": [],
+          "photo": "image-kimbap-bites.webp",
+          "alt": "Kimbap bites from K-Stop, seaweed rice rolls sliced into rounds with vegetables and egg",
+          "soldOut": false
+        },
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Japchae in a Tub",
+          "description": "Sweet potato glass noodles with beef, mushrooms and peppers.",
+          "price": 110,
+          "variations": [],
+          "photo": "image-japchae-tub.webp",
+          "alt": "Tub of japchae from K-Stop with glass noodles, beef, mushrooms, peppers and sesame seeds",
+          "soldOut": false
+        },
+        {
+          "category": "Bites, sides & sweets",
+          "name": "Cakes in a Cup",
+          "description": "No-bake.",
+          "price": null,
+          "variations": [
+            {
+              "name": "Blueberry cheesecake",
+              "price": 89
+            },
+            {
+              "name": "Mango & strawberry shortcake",
+              "price": 120
+            }
+          ],
+          "photo": "image-sweets.webp",
+          "alt": "Cups of no-bake blueberry cheesecake and mango and strawberry shortcake from K-Stop",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "name": "Ramyeon",
+      "products": [
+        {
+          "category": "Ramyeon",
+          "name": "Shin Ramyun",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Ramyeon",
+          "name": "Jin Ramyun",
+          "description": "Mild.",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Ramyeon",
+          "name": "Buldak",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "name": "Original",
+              "price": null
+            },
+            {
+              "name": "Carbonara",
+              "price": null
+            }
+          ],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Ramyeon",
+          "name": "Kimchi Ramyun",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "name": "Toppings",
+      "products": [
+        {
+          "category": "Toppings",
+          "name": "Kimchi",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Fish cake",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Crab stick",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Enoki mushroom",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Green onions",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Corn",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Toppings",
+          "name": "Egg",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "products": [
+        {
+          "category": "Drinks",
+          "name": "Milkis",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Drinks",
+          "name": "Binggrae banana milk",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Drinks",
+          "name": "Power Cup",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "name": "Snacks & dessert",
+      "products": [
+        {
+          "category": "Snacks & dessert",
+          "name": "Shrimp cracker",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Snacks & dessert",
+          "name": "Honey butter chip",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Snacks & dessert",
+          "name": "Tako chips",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Snacks & dessert",
+          "name": "Yopokki sweet topokki",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        },
+        {
+          "category": "Snacks & dessert",
+          "name": "Melona ice bar",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "photo": "",
+          "alt": "",
+          "soldOut": false
+        }
+      ]
+    }
+  ],
+  "builtAt": "2026-08-27T00:07:12.138Z"
+}

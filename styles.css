@@ -931,6 +931,53 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
 .pick li:last-child{border-bottom:0}
 .pick li span{color:var(--muted);font-size:.84rem}
 
+/* ── Generated menu: variations, sold-out, shelf lists ──
+   Everything below is driven by the Google Sheet through
+   build/sync-menu.mjs. See OWNERS.md. */
+
+/* Flavours and sizes that come off the same sheet row as the product.
+   Held quiet on purpose — the price above is what the eye should land on. */
+.bento__vars{list-style:none;margin:.85rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .5rem}
+.bento__vars li{
+  font-size:.82rem;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;
+  padding:.2rem .6rem;
+}
+.bento__vars li span{color:var(--red);font-weight:600}
+
+/* Stock runs out mid-shift and the owners flip this from their phones, so
+   it has to read at a glance — but the card must still look deliberate
+   rather than broken. Knocked back and desaturated, not hidden. */
+.soldout{
+  display:inline-block;margin-top:.75rem !important;
+  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--paper) !important;background:var(--muted);
+  border-radius:999px;padding:.25rem .6rem;
+}
+.bento__item--soldout{opacity:.62}
+.bento__item--soldout .bento__img img{filter:grayscale(1)}
+.bento__item--soldout:hover{transform:none;box-shadow:none}
+
+/* The products page lists the whole shelf, and most of it has never had a
+   photo — ramyeon packs, toppings, drinks. A row is the honest shape for
+   those: a card with an empty image well reads as a loading bug. */
+.plist{
+  list-style:none;margin:0 0 4rem;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 2.5rem;
+}
+.plist__item{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  padding:.6rem 0;border-bottom:1px solid var(--line);
+}
+.plist__name{font-size:.98rem}
+.plist__note{display:block;color:var(--muted);font-size:.84rem}
+.plist__price{flex:none;font-family:var(--display);font-size:.95rem;color:var(--red);white-space:nowrap}
+.plist__item.is-soldout{opacity:.55}
+.plist__item.is-soldout .plist__price{color:var(--muted)}
+
+/* Same state in the homepage picks lists. */
+.pick li.is-soldout{opacity:.55;text-decoration:line-through}
+
 /* Shop posters. Every file is 3:4, so cover never actually crops —
    the ratio is set so the grid stays even while they lazy-load. */
 /* Fixed track counts rather than auto-fit: there are exactly four
@@ -963,6 +1010,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   background:linear-gradient(to top,rgba(13,11,10,.85),transparent);
 }
 
+.menu-more{margin:2.5rem 0 0}
 .foot-note{margin:3rem 0 0;font-size:.9rem;color:var(--muted);font-style:italic}
 
 /* ─────────────── Shop tour ───────────────

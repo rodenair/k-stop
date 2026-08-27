@@ -1,0 +1,54 @@
+# Pulls the menu out of the "K-Stop — Products" Google Sheet and commits it
+# when something actually changed. The commit is what deploys — Vercel builds
+# on push — so the shop's edits reach the site without anyone touching the repo.
+#
+# The commit history doubles as a price log: `git log -- index.html` shows what
+# changed and when, and rolling a mistake back is `git revert`.
+#
+# Vercel also runs the same script during its own build (see vercel.json), so a
+# deploy triggered any other way still picks up the current sheet. This workflow
+# exists for the case nobody is deploying: the owners edit the sheet and nothing
+# else happens.
+
+name: Sync menu from the products sheet
+
+on:
+  schedule:
+    # Every 15 minutes. GitHub delays scheduled runs under load, so treat this
+    # as "within about 15 minutes", which is what OWNERS.md promises.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:        # "Run workflow" in the Actions tab, for an edit that cannot wait
+
+# Only the commit below needs write access; nothing here touches anything else.
+permissions:
+  contents: write
+
+# A slow run must never overlap the next tick and race it to the same commit.
+concurrency:
+  group: sync-menu
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'      # the script uses global fetch
+
+      - name: Read the sheet and regenerate
+        run: node build/sync-menu.mjs
+
+      - name: Commit if the menu moved
+        run: |
+          if git diff --quiet -- index.html products.html build/menu-cache.json; then
+            echo "Menu unchanged — nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html products.html build/menu-cache.json
+          git commit -m "Update menu from the products sheet"
+          git push

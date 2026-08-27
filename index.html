@@ -77,7 +77,10 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": ["Restaurant", "GroceryStore"],
+  "@type": [
+    "Restaurant",
+    "GroceryStore"
+  ],
   "@id": "https://k-stop.vercel.app/#business",
   "name": "K-Stop Korean Mart & DIY Ramyeon Nook",
   "alternateName": "K-Stop",
@@ -109,7 +112,14 @@
   "openingHoursSpecification": [
     {
       "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
       "opens": "10:00",
       "closes": "21:00"
     },
@@ -132,19 +142,31 @@
             "@type": "MenuItem",
             "name": "Jeyuk Bokkeum Bento",
             "description": "Spicy stir-fried pork with steamed rice, japchae, kimchi and a side sauce.",
-            "offers": { "@type": "Offer", "price": "149", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "149",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Seupaem Bento",
             "description": "Glazed spam cubes, rolled egg, japchae and steamed rice.",
-            "offers": { "@type": "Offer", "price": "139", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "139",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Eomuk & Bulgogi Bento",
             "description": "Beef bulgogi and stir-fried fish cake with steamed rice, kimchi and a side sauce.",
-            "offers": { "@type": "Offer", "price": "159", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "159",
+              "priceCurrency": "PHP"
+            }
           }
         ]
       },
@@ -156,43 +178,177 @@
             "@type": "MenuItem",
             "name": "Kimchi Fried Rice",
             "description": "Kimchi fried rice with corn and ham, topped with sliced rolled egg.",
-            "offers": { "@type": "Offer", "price": "49", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "49",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Samgak Kimbap",
-            "description": "Triangle rice ball wrapped in seaweed. Spam or tuna.",
-            "offers": { "@type": "Offer", "price": "40", "priceCurrency": "PHP" }
+            "description": "Triangle rice ball wrapped in seaweed.",
+            "offers": {
+              "@type": "Offer",
+              "price": "40",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Seupaem Museubi",
             "description": "Glazed spam over pressed rice, banded with seaweed and sesame.",
-            "offers": { "@type": "Offer", "price": "55", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "55",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Kimbap Bites",
             "description": "Seaweed rice rolls sliced into rounds, packed with vegetables and egg.",
-            "offers": { "@type": "Offer", "price": "75", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "75",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
             "name": "Japchae in a Tub",
             "description": "Sweet potato glass noodles with beef, mushrooms and peppers.",
-            "offers": { "@type": "Offer", "price": "110", "priceCurrency": "PHP" }
+            "offers": {
+              "@type": "Offer",
+              "price": "110",
+              "priceCurrency": "PHP"
+            }
           },
           {
             "@type": "MenuItem",
-            "name": "No-Bake Blueberry Cheesecake",
-            "description": "No-bake blueberry cheesecake layered in a cup.",
-            "offers": { "@type": "Offer", "price": "89", "priceCurrency": "PHP" }
+            "name": "Cakes in a Cup",
+            "description": "No-bake.",
+            "menuAddOn": [
+              {
+                "@type": "MenuItem",
+                "name": "Blueberry cheesecake",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "89",
+                  "priceCurrency": "PHP"
+                }
+              },
+              {
+                "@type": "MenuItem",
+                "name": "Mango & strawberry shortcake",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "120",
+                  "priceCurrency": "PHP"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Ramyeon",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Shin Ramyun"
           },
           {
             "@type": "MenuItem",
-            "name": "Mango & Strawberry Shortcake",
-            "description": "Layered shortcake in a cup with mango or strawberry.",
-            "offers": { "@type": "Offer", "price": "120", "priceCurrency": "PHP" }
+            "name": "Jin Ramyun",
+            "description": "Mild."
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Buldak"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Kimchi Ramyun"
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Toppings",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Kimchi"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Fish cake"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Crab stick"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Enoki mushroom"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Green onions"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Corn"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Egg"
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Drinks",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Milkis"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Binggrae banana milk"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Power Cup"
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Snacks & dessert",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "name": "Shrimp cracker"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Honey butter chip"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Tako chips"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Yopokki sweet topokki"
+          },
+          {
+            "@type": "MenuItem",
+            "name": "Melona ice bar"
           }
         ]
       }
@@ -533,6 +689,10 @@
         <p class="sub">Bentos, rice bowls, kimbap and sweets — cooked in-house and packed fresh for takeaway.</p>
       </header>
 
+      <!-- MENU:START — generated by build/sync-menu.mjs from the
+           "K-Stop — Products" Google Sheet. Do not edit by hand: the next
+           sync overwrites everything between these two markers. Prices and
+           copy are changed in the sheet. -->
       <h3 class="menu-group">Bento boxes</h3>
       <div class="bento">
         <article class="bento__item">
@@ -588,8 +748,12 @@
           </div>
           <div class="bento__body">
             <h3>Samgak Kimbap</h3>
-            <p>Triangle rice ball wrapped in seaweed. Spam or tuna.</p>
+            <p>Triangle rice ball wrapped in seaweed.</p>
             <p class="price">₱40</p>
+            <ul class="bento__vars">
+              <li>Spam</li>
+              <li>Tuna</li>
+            </ul>
           </div>
         </article>
 
@@ -632,11 +796,16 @@
           </div>
           <div class="bento__body">
             <h3>Cakes in a Cup</h3>
-            <p>No-bake blueberry cheesecake ₱89, or mango and strawberry shortcake ₱120.</p>
+            <p>No-bake.</p>
             <p class="price">₱89 – ₱120</p>
+            <ul class="bento__vars">
+              <li>Blueberry cheesecake <span>₱89</span></li>
+              <li>Mango &amp; strawberry shortcake <span>₱120</span></li>
+            </ul>
           </div>
         </article>
       </div>
+      <!-- MENU:END -->
 
       <h3 class="menu-group">Off the wall</h3>
       <p class="menu-group__sub">The posters up in the shop — tap any one to read it full size.</p>
@@ -674,19 +843,19 @@
         </figure>
       </div>
 
+      <!-- PICKS:START — generated by build/sync-menu.mjs. Do not edit by hand. -->
       <div class="picks">
         <div class="pick">
-          <h4>Choose your ramyeon</h4>
+          <h4>Ramyeon</h4>
           <ul>
             <li>Shin Ramyun</li>
             <li>Jin Ramyun <span>mild</span></li>
-            <li>Buldak <span>original</span></li>
-            <li>Buldak <span>carbonara</span></li>
+            <li>Buldak <span>Original, Carbonara</span></li>
             <li>Kimchi Ramyun</li>
           </ul>
         </div>
         <div class="pick">
-          <h4>Add your toppings</h4>
+          <h4>Toppings</h4>
           <ul>
             <li>Kimchi</li>
             <li>Fish cake</li>
@@ -716,6 +885,9 @@
           </ul>
         </div>
       </div>
+      <!-- PICKS:END -->
+
+      <p class="menu-more"><a class="btn" href="/products">See everything we sell</a></p>
 
       <p class="foot-note">Prices and stock shift with what's on the shelf — message the Facebook page for today's line-up.</p>
     </div>
