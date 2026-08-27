@@ -1,4 +1,4 @@
-/* K-Stop — nav, hero intro, ramyeon build scrub, lightbox, reveals.
+/* K-Stop — nav, hero intro, ramyeon build, lightbox, reveals.
    No dependencies. */
 
 (function () {
@@ -7,25 +7,6 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp = function (v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; };
 
-  /* ---------- Pin progress ----------
-     0 when a sticky child first pins, 1 when it lets go, measured
-     from layout: the run is the container's height less the sticky
-     box and its top offset.
-
-     window.innerHeight can't stand in for that box on a phone. The
-     pins are sized in vh/svh, which never move, but innerHeight
-     shrinks and grows by the height of the URL bar as it slides
-     away and comes back. Dividing by it meant the denominator
-     changed mid-scroll, so progress jumped a few percent every time
-     the bar moved and the video scrub snapped forward under the
-     thumb. */
-  var pinProgress = function (wrap, sticky) {
-    var top = parseFloat(getComputedStyle(sticky).top) || 0;
-    var run = wrap.offsetHeight - sticky.offsetHeight - top;
-    if (run <= 0) return 0;
-    return clamp((top - wrap.getBoundingClientRect().top) / run, 0, 1);
-  };
-
   /* ---------- Body scroll lock ----------
      Shared by the intro and the lightbox. The body is pinned by CSS
      and offset by the saved position, so the view doesn't move; the
@@ -33,22 +14,15 @@
 
   var lockedY = 0;
 
-  /* Replaced further down by the smooth scroller, and a no-op until
-     then. */
-  var onPageJump = function () {};
-
   /* Moves the window with no animation. The root carries
-     scroll-behavior:smooth for touch devices, which would otherwise
-     animate jumps that have to land instantly. Anything easing the
-     page is resynced on the spot rather than waiting for the scroll
-     event, which lands a frame too late to stop it fighting back. */
+     scroll-behavior:smooth, which would otherwise animate jumps that
+     have to land instantly. */
   var jumpTo = function (y) {
     var root = document.documentElement;
     var prev = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
     window.scrollTo(0, y);
     root.style.scrollBehavior = prev;
-    onPageJump();
   };
 
   var lockScroll = function () {
@@ -65,109 +39,16 @@
     jumpTo(lockedY);
   };
 
-  var maxScroll = function () {
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
+  /* Anchor jumps are the browser's job. html carries
+     scroll-behavior:smooth for the easing and scroll-padding-top for
+     the sticky nav's height, so a plain href="#id" lands correctly
+     with no JavaScript involved.
 
-  /* Set by the smooth scroller below when it's running. Without it the
-     browser does the travelling — CSS scroll-behavior on touch — and
-     the click is left alone. */
-  var easeTo = null;
-
-  document.addEventListener('click', function (e) {
-    var link = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!link) return;
-
-    var id = link.getAttribute('href');
-    if (id === '#' || id.length < 2) return;
-
-    var dest = document.querySelector(id);
-    if (!dest) return;
-
-    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    var y = clamp(window.scrollY + dest.getBoundingClientRect().top - pad, 0, maxScroll());
-
-    if (!easeTo) return;
-
-    e.preventDefault();
-    easeTo(y);
-  });
-
-  /* ---------- Smooth scroll ----------
-     Eases the window toward a target position instead of jumping.
-     Deliberately kept off touch devices (native momentum is better
-     than anything we'd fake) and off for reduced-motion.
-
-     It drives the real window scroll rather than transforming a
-     wrapper, so position:sticky, the scrollbar, find-in-page and
-     anchor offsets all keep working. */
-
-  var EASE = 0.12;      // higher = snappier, lower = floatier
-  var WHEEL_MULT = 1;
-  var LINE_HEIGHT = 16; // for deltaMode 1 (lines) wheel events
-
-  var smoothOK = !reduced && window.matchMedia('(pointer: fine)').matches;
-
-  if (smoothOK) {
-    document.documentElement.classList.add('has-smooth');
-
-    var sTarget = window.scrollY;
-    var sCurrent = sTarget;
-    var sFrame = null;
-    var sLastSet = Math.round(sCurrent);
-
-    var sTick = function () {
-      sCurrent += (sTarget - sCurrent) * EASE;
-      if (Math.abs(sTarget - sCurrent) < 0.4) sCurrent = sTarget;
-
-      sLastSet = Math.round(sCurrent);
-      window.scrollTo(0, sLastSet);
-
-      sFrame = sCurrent !== sTarget ? requestAnimationFrame(sTick) : null;
-    };
-
-    var kick = function () {
-      if (sFrame === null) sFrame = requestAnimationFrame(sTick);
-    };
-
-    var locked = function () { return document.body.classList.contains('is-locked'); };
-
-    // Whatever moved the page out from under us — a jump, an unlock —
-    // this puts the easing back on it.
-    onPageJump = function () {
-      sTarget = sCurrent = window.scrollY;
-      sLastSet = Math.round(sCurrent);
-      if (sFrame !== null) { cancelAnimationFrame(sFrame); sFrame = null; }
-    };
-
-    window.addEventListener('wheel', function (e) {
-      if (locked() || e.ctrlKey) return;  // ctrl+wheel is zoom — leave it
-
-      e.preventDefault();
-      var d = e.deltaY * (e.deltaMode === 1 ? LINE_HEIGHT : 1) * WHEEL_MULT;
-      sTarget = clamp(sTarget + d, 0, maxScroll());
-      kick();
-    }, { passive: false });
-
-    // Anything that moves the page by other means — scrollbar drag,
-    // keyboard, find-in-page, our own focus handlers — resyncs us.
-    window.addEventListener('scroll', function () {
-      if (Math.abs(window.scrollY - sLastSet) <= 1) return;
-      sTarget = sCurrent = window.scrollY;
-      if (sFrame !== null) { cancelAnimationFrame(sFrame); sFrame = null; }
-    }, { passive: true });
-
-    window.addEventListener('resize', function () {
-      sTarget = clamp(sTarget, 0, maxScroll());
-    });
-
-    // Anchor links, eased through the same pipe. The click itself is
-    // handled by the delegated listener further up.
-    easeTo = function (y) {
-      sTarget = y;
-      kick();
-    };
-  }
+     There used to be a wheel-driven scroller here that called
+     preventDefault() on every wheel event and eased the window toward
+     a target. It moved the page the same distance a native scroll
+     would, but took about half a second to settle, and on a mouse
+     that read as the page swimming away from the wheel. Removed. */
 
   /* ---------- Hero entrance ----------
      The hero fades in on .hero-ready. It waits for the intro cover
@@ -272,26 +153,31 @@
     onNavScroll();
   }
 
-  /* ---------- Scroll-scrubbed ramyeon build ----------
-     Scroll progress across the pinned section maps onto
-     video.currentTime, so the bowl assembles under the user's thumb. */
+  /* ---------- Ramyeon build ----------
+     The clip plays once when the section comes into view and the step
+     list lights up alongside it.
+
+     This used to be scrubbed by scroll: the section was 100svh + 420vh
+     tall and its child pinned for the whole run, so getting past it
+     meant scrolling four screens while the layout sat still. It read as
+     the page being stuck. The clip is five seconds long — letting it
+     play is both shorter and easier to follow, and the section is now
+     one screen like every other one.
+
+     data-at values are progress through the clip, 0 to 1, so they carry
+     over from the scrub untouched. */
 
   var buildWrap = document.querySelector('.build');
-  var buildSticky = buildWrap ? buildWrap.querySelector('.build__sticky') : null;
   var video = document.getElementById('buildVideo');
   var steps = buildWrap
     ? Array.prototype.slice.call(buildWrap.querySelectorAll('.build__steps li'))
     : [];
 
-  if (buildWrap && buildSticky && video) {
-    var duration = 0;
-    var lastSeek = -1;
-
+  if (buildWrap && video) {
     var paintSteps = function (p) {
       var nowIndex = -1;
       steps.forEach(function (li, i) {
-        var reachedAt = parseFloat(li.getAttribute('data-at'));
-        var done = p >= reachedAt;
+        var done = p >= parseFloat(li.getAttribute('data-at'));
         li.classList.toggle('is-done', done);
         if (done) nowIndex = i;
       });
@@ -300,81 +186,50 @@
       });
     };
 
-    var renderBuild = function () {
-      var p = pinProgress(buildWrap, buildSticky);
-
-      if (duration) {
-        // Stop a hair short of the end — seeking to exactly duration
-        // can bounce back to frame 0 in some browsers.
-        var t = p * (duration - 0.05);
-        if (Math.abs(t - lastSeek) > 0.008) {
-          lastSeek = t;
-          try { video.currentTime = t; } catch (e) { /* not seekable yet */ }
-        }
-      }
-      paintSteps(p);
-    };
-
+    /* No video: the poster frame stays put and every step reads as
+       plain copy rather than one of them pretending to be current. */
     var goStatic = function () {
       buildWrap.classList.add('is-static');
-      steps.forEach(function (li) { li.classList.remove('is-now'); });
+      steps.forEach(function (li) {
+        li.classList.remove('is-now');
+        li.classList.remove('is-done');
+      });
     };
 
-    if (reduced) {
+    video.addEventListener('error', goStatic);
+
+    if (reduced || !('IntersectionObserver' in window)) {
       goStatic();
     } else {
-      // iOS won't seek a video it considers untouched; a muted
-      // play/pause on the first interaction unlocks it.
-      var primed = false;
-      var prime = function () {
-        if (primed) return;
-        primed = true;
-        var p = video.play();
-        if (p && p.then) {
-          p.then(function () { video.pause(); }).catch(function () {});
-        }
-      };
-      ['touchstart', 'pointerdown', 'scroll'].forEach(function (evt) {
-        window.addEventListener(evt, prime, { once: true, passive: true });
+      video.addEventListener('timeupdate', function () {
+        if (video.duration) paintSteps(clamp(video.currentTime / video.duration, 0, 1));
       });
+      /* Hold the finished bowl with every step lit rather than snapping
+         back to an empty one. */
+      video.addEventListener('ended', function () { paintSteps(1); });
 
-      // The clip is ~1.1MB — too much to spend on first paint when it
-      // sits below the fold. Pull the full file only once the section
-      // is within about 1.5 viewports, which is well before it pins.
-      if ('IntersectionObserver' in window) {
-        var fetcher = new IntersectionObserver(function (entries) {
-          if (!entries[0].isIntersecting) return;
-          video.preload = 'auto';
-          video.load();
-          fetcher.disconnect();
-        }, { rootMargin: '150% 0px 150% 0px' });
-        fetcher.observe(buildWrap);
-      } else {
+      /* The clip is ~1.1MB and sits below the fold, so it is only
+         fetched once the section is near. Playing it is a separate,
+         tighter trigger — a clip that ran while still off-screen would
+         be over before it was seen. */
+      var fetcher = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
         video.preload = 'auto';
-      }
+        video.load();
+        fetcher.disconnect();
+      }, { rootMargin: '150% 0px 150% 0px' });
+      fetcher.observe(buildWrap);
 
-      var onMeta = function () {
-        duration = video.duration || 0;
-        renderBuild();
-      };
-      if (video.readyState >= 1) onMeta();
-      else video.addEventListener('loadedmetadata', onMeta);
-
-      // If the file can't decode, fall back to the poster frame.
-      video.addEventListener('error', goStatic);
-
-      var buildQueued = false;
-      window.addEventListener('scroll', function () {
-        if (buildQueued) return;
-        buildQueued = true;
-        requestAnimationFrame(function () {
-          buildQueued = false;
-          renderBuild();
-        });
-      }, { passive: true });
-
-      window.addEventListener('resize', renderBuild);
-      renderBuild();
+      var player = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        player.disconnect();
+        /* Muted + playsinline, so autoplay is allowed everywhere
+           including iOS. If a browser refuses anyway, the poster frame
+           is a perfectly good still. */
+        var playing = video.play();
+        if (playing && playing.catch) playing.catch(function () {});
+      }, { threshold: 0.4 });
+      player.observe(video);
     }
   }
 

@@ -39,11 +39,6 @@
    doesn't shift the layout sideways. */
 html{scroll-behavior:smooth;scroll-padding-top:88px;scrollbar-gutter:stable}
 
-/* When the JS smooth scroller is running it owns the easing —
-   native smooth would fight it and stutter. Anchor jumps are
-   routed through the same lerp instead. */
-html.has-smooth{scroll-behavior:auto}
-
 body{
   margin:0;
   font-family:var(--body);
@@ -476,36 +471,21 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   color:var(--ink);
 }
 
-.build{
-  --run:420vh;
-  position:relative;
-  /* Matches the svh-sized pin below, so the section is exactly one
-     pinned screen plus the run. In vh it reserved a URL bar's worth
-     of extra height at the end, where the build sat finished and
-     frozen while the page kept scrolling. */
-  height:calc(100vh + var(--run));
-  height:calc(100svh + var(--run));
-}
-.build__sticky{
-  position:sticky;
-  /* The nav is sticky at top:0 and 76px tall, so it sits over the
-     first 76px of anything pinned behind it. On desktop the centred
-     content cleared it by chance; on a phone, where the content fills
-     the pin, it hid the top half of the video. */
-  top:var(--nav-h);
-  /* svh, not vh: on mobile 100vh resolves to the viewport with the
-     browser chrome *hidden*, so with the URL bar showing the pinned
-     content was ~90px taller than the visible area and overflow:hidden
-     silently ate the top of the video and the closing note. */
-  height:calc(100vh - var(--nav-h));
-  height:calc(100svh - var(--nav-h));
+.build{position:relative}
+
+/* This section used to be 100svh + 420vh tall with this child pinned
+   for the whole run, scrubbing the video by scroll position. Getting
+   past it meant four screens of scrolling against a frozen layout,
+   which read as the page being stuck. The clip plays on its own now
+   (script.js) and the section is one ordinary screen. */
+.build__inner{
   display:grid;
+  padding:4rem 0;
   grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
   align-items:center;
   gap:clamp(1.5rem,5vw,4rem);
   width:min(100% - 2.5rem,var(--wrap));
   margin-inline:auto;
-  overflow:hidden;
 }
 
 /* Sized to the footage's own 1:1 ratio rather than to the column, so
@@ -567,64 +547,14 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   margin:0;font-size:.92rem;font-style:italic;color:var(--muted);
 }
 
-/* ---- Scroll cue ----
-   Sits in the bottom-left of the video stage. The bowl only builds
-   as you scroll, and until you do the section looks like a static
-   picture — this is the only thing telling you otherwise. */
-
-.scroll-cue{
-  position:absolute;left:1rem;bottom:1rem;z-index:2;
-  display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;
-  margin:0;
-  pointer-events:none;
-}
-
-.scroll-cue__line{
-  position:relative;
-  width:1px;height:46px;
-  background:linear-gradient(to bottom,rgba(13,11,10,.06),rgba(13,11,10,.22));
-  overflow:hidden;
-}
-/* A bead running the length of the line, in the signage red. */
-.scroll-cue__line::after{
-  content:"";
-  position:absolute;left:-1px;top:0;
-  width:3px;height:14px;border-radius:2px;
-  background:var(--red);
-  animation:cue-run 2.1s cubic-bezier(.65,0,.35,1) infinite;
-}
-@keyframes cue-run{
-  0%  {transform:translateY(-16px);opacity:0}
-  20% {opacity:1}
-  70% {opacity:1}
-  100%{transform:translateY(48px);opacity:0}
-}
-
-.scroll-cue__text{
-  font-size:.62rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.24em;
-  color:var(--muted);
-  white-space:nowrap;
-}
-.scroll-cue__text span{color:var(--red);margin-right:.2rem}
-
-/* Unpinned (reduced motion, no JS, short screens): there is no scrub
-   to prompt, so the cue would be misleading. */
-.build.is-static .scroll-cue{display:none}
-
-@media (prefers-reduced-motion:reduce){
-  .scroll-cue__line::after{display:none}
-}
-
-/* Reduced motion / no JS: no pin, poster frame, all copy readable. */
-.build.is-static{height:auto}
-.build.is-static .build__sticky{position:static;height:auto;padding:4rem 0}
+/* No clip playing — reduced motion, or the file failed to decode. The
+   steps are read as a plain list rather than left greyed out waiting
+   for a playhead that is never going to arrive. */
 .build.is-static .build__steps li{color:var(--ink)}
 .build.is-static .build__steps li span{color:var(--red)}
 
 @media (max-width:900px){
-  .build{--run:300vh}
-  .build__sticky{
+  .build__inner{
     grid-template-columns:1fr;
     /* The copy takes the height it needs and the video absorbs
        whatever is left. A fixed vh for the stage can't work here —
@@ -660,18 +590,6 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
   }
   .build__steps li span{min-width:0;margin-right:.2rem}
   .build__note{font-size:.85rem}
-
-  /* The stage is only ~160px tall on a small phone — a 46px line plus
-     text would own a third of it. */
-  .scroll-cue{gap:.4rem;left:.7rem;bottom:.7rem}
-  .scroll-cue__line{height:26px}
-  .scroll-cue__text{font-size:.56rem;letter-spacing:.2em}
-  @keyframes cue-run{
-    0%  {transform:translateY(-14px);opacity:0}
-    20% {opacity:1}
-    70% {opacity:1}
-    100%{transform:translateY(28px);opacity:0}
-  }
 }
 
 /* Short phones: once the nav's 76px comes off the top there is only
@@ -694,12 +612,10 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.03;letter-s
    scrubs as the section passes. */
 @media (max-height:520px){
   .build{height:auto}
-  .build__sticky{position:static;height:auto;padding:3rem 0}
+  .build__inner{position:static;height:auto;padding:3rem 0}
   .build__stage{height:min(52vh,300px)}
   .build__steps li{color:var(--ink)}
   .build__steps li span{color:var(--red)}
-  /* Unpinned here too — the page scrolls normally, so no cue. */
-  .scroll-cue{display:none}
   /* Nothing is competing for a fixed viewport any more, so the copy
      the short-phone rule dropped comes back. */
   .build__side .kicker{display:block}

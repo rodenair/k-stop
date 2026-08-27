@@ -479,10 +479,10 @@
     </a>
   </section>
 
-  <!-- ───────────────────────── BUILD (scroll-scrubbed video) ───────────────────────── -->
+  <!-- ───────────────────────── BUILD (plays when scrolled to) ───────────────────────── -->
   <section class="section--build" id="build">
     <div class="build">
-      <div class="build__sticky">
+      <div class="build__inner">
 
         <div class="build__stage">
           <!-- The source footage sits on pure white (verified 255,255,255),
@@ -494,22 +494,16 @@
                  width="1080" height="1080"
                  muted playsinline preload="metadata"
                  aria-label="A bowl of K-Stop ramyeon being built, from empty bowl to finished dish"></video>
-
-          <!-- Nothing in this section moves until the user scrolls,
-               so say so. Stays put for the whole pin. -->
-          <p class="scroll-cue">
-            <span class="scroll-cue__line" aria-hidden="true"></span>
-            <span class="scroll-cue__text"><span aria-hidden="true">//</span> Scroll</span>
-          </p>
         </div>
 
         <div class="build__side">
           <p class="kicker">Watch it come together</p>
           <h2 class="build__title">One bowl,<br><em>built your way.</em></h2>
 
-          <!-- data-at values are matched to the actual footage:
-               broth 0.5s, noodles 1.0s, pork 1.5s, egg 2.0s,
-               toppings 3.0s, steam + chopsticks 4.0s (of 5.04s). -->
+          <!-- data-at is progress through the clip, 0 to 1, matched to
+               the actual footage: broth 0.5s, noodles 1.0s, pork 1.5s,
+               egg 2.0s, toppings 3.0s, chopsticks 4.0s (of 5.04s).
+               script.js lights each step as playback passes it. -->
           <ol class="build__steps" id="buildSteps">
             <li data-at="0"><span>그릇</span> Start with an empty bowl</li>
             <li data-at="0.09"><span>국물</span> Pour in the broth</li>
